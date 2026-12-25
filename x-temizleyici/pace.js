@@ -3,6 +3,7 @@
   'use strict';
   const XT = window.XT;
   const { sleep, $$, shown } = XT.u;
+  const T = XT.t;
 
   // X'in uyarı kutuları. Metni sınırlama bildiriyorsa durup beklenir.
   const NOTICE =
@@ -31,13 +32,13 @@
 
     async function pause(minutes, why) {
       const end = Date.now() + minutes * 60000;
-      XT.log(`${why} ${minutes >= 1 ? Math.ceil(minutes) : +minutes.toFixed(2)} dk bekleniyor.`, 'info');
+      XT.log(T`${why} ${minutes >= 1 ? Math.ceil(minutes) : +minutes.toFixed(2)} dk bekleniyor.`, 'info');
       while (!XT.job.stop && Date.now() < end) {
         const left = Math.ceil((end - Date.now()) / 1000);
-        XT.status(`Mola: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} kaldı. Sekmeyi açık tut.`);
+        XT.status(T`Mola: ${`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`} kaldı. Sekmeyi açık tut.`);
         await sleep(Math.min(1000, end - Date.now()));
       }
-      XT.status('Çalışıyor…');
+      XT.status(T`Çalışıyor…`);
     }
 
     return {
@@ -57,7 +58,7 @@
         if (refusals > 3) return false;
         const known = until > 0;
         const ms = known ? Math.max(XT.pace.floor, until - Date.now() + XT.pace.margin) : rest * 60000 * Math.max(1, refusals);
-        const why = known ? `X'in silme hakkı doldu, ${XT.limit.clock(until / 1000)} saatinde yenileniyor.` : "X'in silme hakkı doldu.";
+        const why = known ? T`X'in silme hakkı doldu, ${XT.limit.clock(until / 1000)} saatinde yenileniyor.` : T`X'in silme hakkı doldu.`;
         await pause(ms / 60000, why);
         since = 0;
         hits = 0;
@@ -71,7 +72,7 @@
         since++;
         if (every && since >= every && more) {
           since = 0;
-          await pause(rest, `${every} silme oldu.`);
+          await pause(rest, T`${every} silme oldu.`);
         }
       },
       // X engelledi: giderek uzayan molalar. Üç mola üst üste sonuç vermezse false.

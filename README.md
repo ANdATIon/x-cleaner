@@ -4,7 +4,7 @@
 
 A browser extension (Manifest V3, made for Brave) that adds a small panel to the top right of X. It archives the open chat, marks archived messages, and deletes your messages and posts. It sends no data anywhere; it presses the on-screen buttons for you.
 
-> **The panel is in Turkish.** Button names below are shown as they appear, with a translation. The X interface itself must be set to **English or Turkish**.
+> Choose the panel language (TR, EN, DE, ES, FR) in the menu next to its title; the page reloads. The names below are the English ones. The X interface itself must be set to **English or Turkish**.
 
 ## Read this first
 
@@ -24,25 +24,25 @@ A browser extension (Manifest V3, made for Brave) that adds a small panel to the
 
 After updating: press **↻** on the extension in `brave://extensions`, then **F5** on the X tab. Do not update or reload while a deletion is running.
 
-## Archive – `Arşivle` (deletes nothing)
+## Archive – `Archive` (deletes nothing)
 
-Open a chat → **Arşivle** (Archive) → choose one:
+Open a chat → **Archive** → choose one:
 
-- **Eski arşive yalnız yenileri ekle** (add only new ones to an old archive): pick the old `X-Arsiv_…html` file. It reads from the bottom up, stops after 30 messages that are already archived, and downloads a **new file**. The old file stays.
-- **Baştan hepsini arşivle** (archive everything): reads the whole chat.
+- **Add only new ones to old archive**: pick the old `X-Arsiv_…html` file. It reads from the bottom up, stops after 30 messages that are already archived, and downloads a **new file**. The old file stays.
+- **Archive everything**: reads the whole chat.
 
 The file opens as a chat view when double-clicked. **It contains your private messages unencrypted.** Videos and voice messages are not saved. Check important images by eye.
 
 ### Marks next to messages
 
 - **✓ a1b2c3** – in the archive.
-- **● yok a1b2c3** – not in the archive.
+- **● new a1b2c3** – not in the archive.
 
-The six-character code is also printed under the same message in the archive file. Matching uses X's full message ID, not the short code. For the marks, only message IDs (no text) are stored on your computer. To forget them: **Gelişmiş → Bu sohbetin arşiv kaydını unut** (Advanced → forget this chat's archive record).
+The six-character code is also printed under the same message in the archive file. Matching uses X's full message ID, not the short code. For the marks, only message IDs (no text) are stored on your computer. To forget them: **Advanced → Forget this chat’s archive record**.
 
-**Tüm sohbeti kontrol et** (check the whole chat) counts messages missing from the archive; **Eksikleri arşive ekle** (add missing ones) puts them in place.
+**Check the whole chat** counts messages missing from the archive; **Add missing to archive** puts them in place.
 
-## Deleting messages – `Mesajları sil`
+## Deleting messages – `Delete messages`
 
 Choose either **your own messages (for everyone)** or **the other side's (only for you)**; one job does not do both.
 
@@ -59,8 +59,8 @@ On your own message, X's **Delete** shows **Just me** and, below it, a red **Eve
 
 1. Archive.
 2. Send `test` in the chat.
-3. **Prova (silmez)** (rehearsal, deletes nothing): the program opens the menu, shows the row it would press with a yellow frame, and closes it. If the frame is on **Everyone**, answer **Evet** (yes).
-4. With **En fazla** (at most) set to **1**, press **Sil** (Delete) twice. `test` should disappear.
+3. **Rehearsal (deletes nothing)**: the program opens the menu, shows the row it would press with a yellow frame, and closes it. If the frame is on **Everyone**, answer **Yes**.
+4. With **At most** set to **1**, press **Delete** twice. `test` should disappear.
 5. Then try 10, then leave it empty (all).
 
 The rehearsal is required once per new tab and after every update.
@@ -69,8 +69,8 @@ The rehearsal is required once per new tab and after every update.
 
 - From the last message backwards / from the first message forwards.
 - From the position on screen, backwards / forwards.
-- **Şu koddan başla** (start from this code): type the six-character code shown next to a message or in the archive.
-- **Kaldığım yerden** (resume): selected automatically after a deletion.
+- **Start at code (optional)**: type the six-character code shown next to a message or in the archive.
+- **Resume**: selected automatically after a deletion.
 
 X cannot jump straight to a message, so the program scrolls there. Messages without **Everyone** are tried once, then remembered and passed over.
 
@@ -78,32 +78,32 @@ X cannot jump straight to a message, so the program scrolls there. Messages with
 
 The program does not search the chat for what to delete; it takes the list from your archive file.
 
-1. Choose **Arşivden: koddan eskiye** (from archive: from the code towards older) or **koddan yeniye** (towards newer).
-2. **Arşiv dosyasını seç** (choose the archive file).
+1. Choose **From archive: code to older (up)** or **From archive: code to newer (down)**.
+2. **Choose archive file**.
 3. Type the start code (empty = from the newest / oldest).
-4. Enter the number to delete. **Say** (count) shows how many the file holds, without touching the chat.
-5. Press **Sil** twice.
+4. Enter the number to delete. **Count** shows how many the file holds, without touching the chat.
+5. Press **Delete** twice.
 
-It touches **only the messages in that list**, passes over ones that are already gone, and then downloads a **new archive** in which deleted messages are struck through and labelled **Bu mesaj silindi** (this message was deleted). X's limit (500 per 15 minutes) still applies. Only deletions made by version 0.16.0 or later are recorded. If the browser asks about multiple downloads, allow it.
+It touches **only the messages in that list**, passes over ones that are already gone, and then downloads a **new archive** in which deleted messages are struck through and labelled **This message was deleted**. X's limit (500 per 15 minutes) still applies. Only deletions made by version 0.16.0 or later are recorded. If the browser asks about multiple downloads, allow it.
 
-## Double verification – `İkili doğrulama` (deletes nothing)
+## Double verification – `Double verification` (deletes nothing)
 
-**Arşiv** section → **İkili doğrulama** → choose the archive file. Every listed message is looked up in the chat (✓), then the chat is scanned again (✓✓). Deleted ones show as **⌫** and are not counted as problems; a message marked deleted but still present shows in red. Long chats take minutes; keep the tab in front.
+**Archive** section → **Double verification** → choose the archive file. Every listed message is looked up in the chat (✓), then the chat is scanned again (✓✓). Deleted ones show as **⌫** and are not counted as problems; a message marked deleted but still present shows in red. Long chats take minutes; keep the tab in front.
 
 ## Not deleting the wrong message
 
 - It deletes only from the starting point, in the chosen direction, **in order**. If you scroll during a job it returns to its place, or stops.
 - Messages you send during a "from the last message" job are not touched.
-- **Durdur** (stop) or switching chats also protects the message whose menu is open.
+- **Stop** or switching chats also protects the message whose menu is open.
 - The confirmation text says where it will start. Read it before the second click.
 - A date range (both ends included) can be used with "from the first" and "from the last". Messages whose date cannot be read are not touched.
 
-## Deleting posts – `Gönderiler`
+## Deleting posts – `Posts`
 
-1. In the **Gönderiler** (Posts) tab, choose a date.
-2. Press **Bu tarihten eskileri aramada aç** (open older ones in search).
-3. After the page reloads, choose the date again, set the limit to **1**, press **Sil** twice. Fill in your username if it is empty.
-4. The **aç** (open) link in the log should say the page does not exist.
+1. In the **Posts** tab, choose a date.
+2. Press **Open older ones in search**.
+3. After the page reloads, choose the date again, set the limit to **1**, press **Delete** twice. Fill in your username if it is empty.
+4. The **open** link in the log should say the page does not exist.
 
 The profile timeline shows only about the last 3200 posts; use search for older ones.
 
@@ -126,4 +126,4 @@ Then open `http://localhost:8765/test/guvenlik.html`.
 
 ## If something fails
 
-**Gelişmiş → İncele (silmez)** (Advanced → inspect) produces a report without message text, usernames or ID numbers. Attach it to an issue. Keep the X tab in front and do not fully cover the window while it works.
+**Advanced → Inspect (deletes nothing)** produces a report without message text, usernames or ID numbers. Attach it to an issue. Keep the X tab in front and do not fully cover the window while it works.

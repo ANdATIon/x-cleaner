@@ -1,0 +1,5 @@
+{
+  "description": {
+    "message": "Bulk-deletes your own X posts and chat messages. Makes no network requests; it presses the page buttons for you."
+  }
+}

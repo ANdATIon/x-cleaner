@@ -4,6 +4,8 @@
 
 Brave'de X sayfasının sağ üstüne küçük bir panel ekler. Açık sohbeti arşivler, arşivlenen mesajların yanına işaret koyar, mesajlarını ve gönderilerini siler. Hiçbir yere veri göndermez; ekrandaki düğmelere senin yerine basar.
 
+**Dil:** panel başlığının yanındaki menüden TR, EN, DE, ES ya da FR seç; sayfa yenilenir. Yalnız programın yazıları değişir; X’in arayüzü Türkçe ya da İngilizce olmalı.
+
 ## Bilmen gerekenler
 
 - **Silme geri alınamaz.** Önce arşivle.
@@ -21,7 +23,7 @@ Brave'de X sayfasının sağ üstüne küçük bir panel ekler. Açık sohbeti a
 
 ## Eklentiyi güncelledikten sonra
 
-`brave://extensions` → X Temizleyici'de **↻** (yeniden yükle) → X sekmesine dön → **F5**. Panel başlığında sürüm numarası (0.16.0) görünür.
+`brave://extensions` → X Temizleyici'de **↻** (yeniden yükle) → X sekmesine dön → **F5**. Panel başlığında sürüm numarası (0.17.0) görünür.
 
 Silme işi sürerken güncelleme yapma ve sayfayı yenileme; iş biter ya da durdurursan güncelle.
 

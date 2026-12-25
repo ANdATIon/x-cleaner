@@ -499,7 +499,7 @@ for (let round = 1; round <= 8; round++) {
 
 (async () => {
   // Eski sürüm önbellekten gelmesin.
-  const files = ['core', 'lock', 'pace', 'limit', 'index', 'tweets', 'dates', 'chat', 'export', 'match', 'probe', 'marks', 'panel'];
+  const files = ['core', 'i18n', 'lock', 'pace', 'limit', 'index', 'tweets', 'dates', 'chat', 'export', 'match', 'probe', 'marks', 'panel'];
   await Promise.all(files.map((f) => fetch(`/x-temizleyici/${f}.js`, { cache: 'reload' })));
   for (const [name, fn] of tests) {
     if (only && !only.split(',').some((part) => name.includes(part))) continue;

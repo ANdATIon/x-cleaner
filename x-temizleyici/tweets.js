@@ -4,6 +4,7 @@
   'use strict';
   const XT = window.XT;
   const { sleep, $, $$, shown, hasLabel, waitFor, menuItems, openMenu, dismiss, remember } = XT.u;
+  const T = XT.t;
   const POST = '[role="article"][data-href*="/status/"]';
   const DELETE = [...XT.L.del, 'Gönderiyi sil', 'Delete post'];
 
@@ -64,15 +65,15 @@
 
   async function deletePost(post, id, me) {
     const more = moreButton(post);
-    if (!more) return 'menü düğmesi yok';
+    if (!more) return T`menü düğmesi yok`;
     const menu = await openMenu(more);
-    if (!menu) return 'menü açılmadı';
+    if (!menu) return T`menü açılmadı`;
     const items = menuItems(menu);
     remember('menus', items);
     const del = items.find((i) => hasLabel(i, DELETE));
     if (!del) {
       await dismiss();
-      return '"Sil" seçeneği bulunamadı';
+      return T`"Sil" seçeneği bulunamadı`;
     }
     // Onay düğmesi: "Sil"e bastıktan sonra YENİ beliren "Sil"/"Onayla" düğmesi.
     const before = new Set(buttons());
@@ -84,10 +85,10 @@
     if (!confirm) {
       remember('dialogs', buttons().filter((b) => !before.has(b)));
       await dismiss();
-      return removed(id, me) ? '' : 'onay düğmesi çıkmadı';
+      return removed(id, me) ? '' : T`onay düğmesi çıkmadı`;
     }
     confirm.click();
-    return (await waitFor(() => removed(id, me), 7000)) ? '' : 'gönderi ekranda kaldı';
+    return (await waitFor(() => removed(id, me), 7000)) ? '' : T`gönderi ekranda kaldı`;
   }
 
   // Yalnızca menüde "geri al" seçeneği varsa (yani repost gerçekten seninse) basar.
@@ -102,24 +103,24 @@
       return { opened: true, undo: items.find((i) => /geri al|undo/i.test(i.textContent)) };
     };
     const first = await find();
-    if (!first.opened) return 'repost menüsü açılmadı';
+    if (!first.opened) return T`repost menüsü açılmadı`;
     if (!first.undo) {
       await dismiss();
-      return { skip: true, reason: 'bu gönderide senin repostun yok' };
+      return { skip: true, reason: T`bu gönderide senin repostun yok` };
     }
     first.undo.click();
     await sleep(1500);
     if (removed(id, me)) return '';
     const second = await find();
     await dismiss();
-    return second.opened && !second.undo ? '' : 'repost geri alınamadı';
+    return second.opened && !second.undo ? '' : T`repost geri alınamadı`;
   }
 
   async function run(options) {
     const { limit, before, reposts, dryRun } = options;
     const me = myHandle();
     if (!me) {
-      XT.log('Kullanıcı adın otomatik bulunamadı. "Kullanıcı adın" kutusuna yaz.', 'err');
+      XT.log(T`Kullanıcı adın otomatik bulunamadı. "Kullanıcı adın" kutusuna yaz.`, 'err');
       return;
     }
     const done = new Set();
@@ -162,7 +163,7 @@
 
       if (dryRun) {
         count++;
-        XT.log(`Bulundu: ${what}`, 'info', link);
+        XT.log(T`Bulundu: ${what}`, 'info', link);
         continue;
       }
 
@@ -173,33 +174,33 @@
       // X isteği reddettiyse (429), ekrandan kaybolmuş olsa bile silinmemiştir.
       if (refused && !error?.skip) {
         done.delete(t.id);
-        XT.log(`Silinmedi (X'in sınırı): ${what}`, 'err', link);
+        XT.log(T`Silinmedi (X'in sınırı): ${what}`, 'err', link);
         if (await pace.untilReset(until, true)) continue;
-        XT.log('X yenilendikten sonra da reddediyor. Duruldu; daha sonra yeniden dene.', 'err');
+        XT.log(T`X yenilendikten sonra da reddediyor. Duruldu; daha sonra yeniden dene.`, 'err');
         break;
       }
       if (warning && error && !error.skip) {
         done.delete(t.id);
-        if (await pace.blocked(`X uyardı: “${warning}”.`)) continue;
-        XT.log('X üç moladan sonra da izin vermiyor. Duruldu; daha sonra yeniden dene.', 'err');
+        if (await pace.blocked(T`X uyardı: “${warning}”.`)) continue;
+        XT.log(T`X üç moladan sonra da izin vermiyor. Duruldu; daha sonra yeniden dene.`, 'err');
         break;
       }
       if (error && error.skip) {
-        XT.log(`Atlandı (${error.reason}): ${what}`, 'info', link);
+        XT.log(T`Atlandı (${error.reason}): ${what}`, 'info', link);
       } else if (error) {
         failed++;
         streak++;
         retry.push(t.id);
-        XT.log(`Silinemedi (${error}): ${what}`, 'err', link);
+        XT.log(T`Silinemedi (${error}): ${what}`, 'err', link);
         if (streak >= 3) {
-          if (options.every && (await pace.blocked('Art arda 3 hata.'))) {
+          if (options.every && (await pace.blocked(T`Art arda 3 hata.`))) {
             retry.forEach((x) => done.delete(x));
             failed -= retry.length;
             retry.length = 0;
             streak = 0;
             continue;
           }
-          XT.log('Art arda 3 hata. Duruldu: "İncele" raporu gönder ya da 15 dakika bekle.', 'err');
+          XT.log(T`Art arda 3 hata. Duruldu: "İncele" raporu gönder ya da 15 dakika bekle.`, 'err');
           break;
         }
       } else {
@@ -211,25 +212,25 @@
           data.tweets.push({ id: t.id, link, what });
           XT.store.write(data);
         }
-        XT.log(`Silindi: ${what}`, 'ok', link);
+        XT.log(T`Silindi: ${what}`, 'ok', link);
         if (exhausted) {
           if (count < limit) await pace.untilReset(until);
         } else if (!warning) await pace.success(count < limit);
-        else if (!(await pace.blocked(`X uyardı: “${warning}”. Sonra sayfayı yenileyip son silineni kontrol et.`))) break;
+        else if (!(await pace.blocked(T`X uyardı: “${warning}”. Sonra sayfayı yenileyip son silineni kontrol et.`))) break;
       }
     }
     pace?.off();
 
-    if (!seenAny) XT.log('Bu sayfada gönderi bulunamadı. Profilini ya da arama sonucunu aç.', 'err');
-    else if (dryRun) XT.log(`Sayım bitti: ${count} gönderi.`, 'ok');
-    else XT.log(`Bitti: ${count} silindi, ${failed} silinemedi.`, failed ? 'err' : 'ok');
+    if (!seenAny) XT.log(T`Bu sayfada gönderi bulunamadı. Profilini ya da arama sonucunu aç.`, 'err');
+    else if (dryRun) XT.log(T`Sayım bitti: ${count} gönderi.`, 'ok');
+    else XT.log(T`Bitti: ${count} silindi, ${failed} silinemedi.`, failed ? 'err' : 'ok');
   }
 
   // Profil akışı yaklaşık son 3200 gönderiyi gösterir; daha eskisine arama ile ulaşılır.
   function openSearch(until) {
     const me = myHandle();
     if (!me || !until) {
-      XT.log('Önce tarih seç ve "Kullanıcı adın" kutusunu doldur.', 'err');
+      XT.log(T`Önce tarih seç ve "Kullanıcı adın" kutusunu doldur.`, 'err');
       return;
     }
     const q = encodeURIComponent(`from:${me} until:${until}`);
@@ -239,10 +240,10 @@
   function verify() {
     const list = XT.store.read().tweets;
     if (!list.length) {
-      XT.log('Bu sekmede silinen gönderi kaydı yok.', 'info');
+      XT.log(T`Bu sekmede silinen gönderi kaydı yok.`, 'info');
       return;
     }
-    XT.log(`${list.length} silinen gönderi. Bağlantıları aç: gönderinin olmadığını görmelisin.`, 'info');
+    XT.log(T`${list.length} silinen gönderi. Bağlantıları aç: gönderinin olmadığını görmelisin.`, 'info');
     list.slice(-20).forEach((t) => XT.log(t.what, 'info', t.link));
   }
 

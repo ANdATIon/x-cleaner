@@ -4,6 +4,7 @@
 (() => {
   'use strict';
   const XT = (window.XT = window.XT || {});
+  const T = XT.t;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function find(selector) {
@@ -60,7 +61,7 @@
     for (const img of row.querySelectorAll('img')) {
       if (img.getBoundingClientRect().width > 80) images.push(pictures ? await picture(img) : null);
     }
-    const media = [row.querySelector('video') && 'video', row.querySelector('audio') && 'sesli mesaj'].filter(Boolean);
+    const media = [row.querySelector('video') && T`video`, row.querySelector('audio') && T`sesli mesaj`].filter(Boolean);
     let body = read(row.querySelector('[data-message-text]')).trim();
     if (!body && !images.length && !media.length) body = read(row.querySelector('[data-message-content]')).trim();
     return {
@@ -76,11 +77,11 @@
 
   function openChat() {
     const scroller = find('[data-testid="dm-message-scroller"]');
-    if (!scroller) throw new Error('Açık sohbet bulunamadı.');
+    if (!scroller) throw new Error(T`Açık sohbet bulunamadı.`);
     const path = location.pathname;
     return {
       scroller,
-      title: find('[data-testid="dm-conversation-username"]')?.textContent.trim() || 'Sohbet',
+      title: find('[data-testid="dm-conversation-username"]')?.textContent.trim() || T`Sohbet`,
       stopped: () => !!XT.job?.stop || location.pathname !== path,
       // X en alttayken kaydırmayı geri alır; öncesinde fare tekeri olayı gerekir.
       move(delta) {
@@ -285,11 +286,14 @@
   function item(m) {
     if (m.note) return `<div class="note">${esc(m.note)}</div>`;
     const quote = m.quote ? `<div class="quote"><b>${esc(m.quote.who)}</b><br>${esc(m.quote.text)}</div>` : '';
-    const images = m.images.map((src) => (src ? `<img src="${src}" alt="">` : '<i>[görsel alınamadı]</i>')).join('');
+    const images = m.images.map((src) => (src ? `<img src="${src}" alt="">` : `<i>[${T`görsel alınamadı`}]</i>`)).join('');
     const media = m.media.map((kind) => `<i>[${kind}]</i>`).join('');
     const meta = [m.time, m.status].filter(Boolean).map(esc).join(' · ');
     return `<div class="msg ${m.own ? 'own' : 'other'}" data-id="${esc(m.id)}"><div class="bubble">${quote}${esc(m.body)}${images}${media}</div><div class="meta">${meta}</div></div>`;
   }
+
+  // Eski arşiv başka bir dilde yazılmış olabilir: her dildeki hali tanınır.
+  const NUMBERED = new RegExp(`^(?:${[...XT.i18n.all('Sen'), ...XT.i18n.all('Karşı')].join('|')}) #\\d+$|^#[0-9a-z]{6}$`);
 
   // Sıra numaralarını, kısa kodları ve başlıktaki sayıları yazar.
   function renumber(html, when, complete) {
@@ -298,12 +302,12 @@
     const out = html.replace(
       /(<div class="msg (own|other)" data-id="([^"]*)">[\s\S]*?<div class="meta">)([^<]*)(<\/div><\/div>)/g,
       (all, head, side, id, meta, tail) => {
-        const number = side === 'own' ? `Sen #${++own}` : `Karşı #${++other}`;
-        const rest = meta.split(' · ').filter((p) => p && !/^(Sen|Karşı) #\d+$|^#[0-9a-z]{6}$/.test(p));
+        const number = side === 'own' ? `${T`Sen`} #${++own}` : `${T`Karşı`} #${++other}`;
+        const rest = meta.split(' · ').filter((p) => p && !NUMBERED.test(p));
         return head + [number, ...rest, `#${XT.index.code(id)}`].join(' · ') + tail;
       },
     );
-    const summary = `${own + other} mesaj · ${own} senin · ${other} karşı tarafın · ${esc(when.toLocaleString('tr-TR'))}${complete ? '' : ' · YARIDA KESİLDİ'}`;
+    const summary = `${T`${own + other} mesaj · ${own} senin · ${other} karşı tarafın · ${esc(when.toLocaleString(XT.locale))}`}${complete ? '' : ` · ${T`YARIDA KESİLDİ`}`}`;
     return out.replace(/<small>[^<]*<\/small>/, () => `<small>${summary}</small>`);
   }
 
@@ -312,19 +316,19 @@
 
   // Arşivden silmek için liste: eskiden yeniye, yalnız kimlik, taraf ve "silindi" işareti.
   function parse(html) {
-    if (/<div class="msg [^>]*data-state=/.test(html)) throw new Error('Bu bir doğrulama sonucu. "X-Arsiv_…" dosyasını seç.');
+    if (/<div class="msg [^>]*data-state=/.test(html)) throw new Error(T`Bu bir doğrulama sonucu. "X-Arsiv_…" dosyasını seç.`);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const list = [...doc.querySelectorAll('main .msg[data-id]')].map((el) => ({
       id: el.dataset.id,
       own: el.classList.contains('own'),
       gone: !!el.querySelector('.gone'),
     }));
-    if (!list.length) throw new Error('Bu dosyada mesaj yok. "X-Arsiv_…" dosyasını seç.');
-    if (list.some((m) => !m.id)) throw new Error('Bu arşivde mesaj kimliği yok (eski biçim). "Baştan arşivle" ile yeniden al.');
+    if (!list.length) throw new Error(T`Bu dosyada mesaj yok. "X-Arsiv_…" dosyasını seç.`);
+    if (list.some((m) => !m.id)) throw new Error(T`Bu arşivde mesaj kimliği yok (eski biçim). "Baştan arşivle" ile yeniden al.`);
     return {
       list,
       chat: doc.querySelector('meta[name="x-chat"]')?.content || '',
-      title: doc.querySelector('h1')?.textContent.trim() || 'Sohbet',
+      title: doc.querySelector('h1')?.textContent.trim() || T`Sohbet`,
     };
   }
 
@@ -338,9 +342,9 @@
     let out = html.replace(
       /(<div class="msg (?:own|other)" data-id="([^"]*)"><div class="bubble">)([\s\S]*?<div class="meta">)([^<]*)(<\/div><\/div>)/g,
       (all, head, id, middle, meta, tail) => {
-        if (!gone.has(id) || meta.includes('Bu mesaj silindi')) return all;
+        if (!gone.has(id) || middle.startsWith('<b class="gone">')) return all;
         marked++;
-        return `${head}<b class="gone"></b>${middle}${meta} · Bu mesaj silindi${tail}`;
+        return `${head}<b class="gone"></b>${middle}${meta} · ${T`Bu mesaj silindi`}${tail}`;
       },
     );
     if (marked && !out.includes(GONE_CSS)) out = out.replace('</head>', () => `<style>${GONE_CSS}</style></head>`);
@@ -360,7 +364,7 @@
       if (at >= 0) at = out.lastIndexOf('<div class="msg ', at);
       if (at < 0) {
         at = out.lastIndexOf('</main>');
-        pending.unshift(`<div class="note">— ${esc(when.toLocaleString('tr-TR'))} tarihinde eklendi —</div>`);
+        pending.unshift(`<div class="note">${esc(T`— ${when.toLocaleString(XT.locale)} tarihinde eklendi —`)}</div>`);
       }
       out = `${out.slice(0, at)}${pending.join('\n')}\n${out.slice(at)}`;
       pending = [];
@@ -378,18 +382,19 @@
       }
     }
     place(null);
-    const whole = !/<small>[^<]*YARIDA KESİLDİ/.test(html);
+    const small = html.match(/<small>([^<]*)<\/small>/)?.[1] || '';
+    const whole = !XT.i18n.all('YARIDA KESİLDİ').some((word) => small.includes(word));
     return { html: renumber(out, when, whole), added };
   }
 
   function page(title, list, when, complete) {
     const body = list.map(item).join('\n');
     const html = `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="${XT.lang}"><head><meta charset="utf-8">
 <meta name="x-chat" content="${esc(XT.index.chatKey() || '')}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} – sohbet arşivi</title>
+<title>${esc(title)} – ${T`sohbet arşivi`}</title>
 <style>
   body { margin: 0; background: #000; color: #e7e9ea; font: 15px/1.4 system-ui, sans-serif; }
   header { position: sticky; top: 0; background: #000e; border-bottom: 1px solid #2f3336; padding: 12px 16px; }
@@ -411,8 +416,8 @@
 <header>
   <h1>${esc(title)}</h1>
   <small></small>
-  <button class="on" data-f="">Hepsi</button> <button data-f="own">Benim</button> <button data-f="other">Karşı taraf</button>
-  <input type="search" placeholder="Ara">
+  <button class="on" data-f="">${T`Hepsi`}</button> <button data-f="own">${T`Benim`}</button> <button data-f="other">${T`Karşı taraf`}</button>
+  <input type="search" placeholder="${T`Ara`}">
 </header>
 <main>
 ${body}
@@ -421,9 +426,9 @@ ${body}
   let side = '';
   const search = document.querySelector('input');
   const apply = () => {
-    const q = search.value.toLocaleLowerCase('tr');
+    const q = search.value.toLocaleLowerCase('${XT.lang}');
     document.querySelectorAll('.msg').forEach((m) => {
-      m.hidden = (side && !m.classList.contains(side)) || (q && !m.textContent.toLocaleLowerCase('tr').includes(q));
+      m.hidden = (side && !m.classList.contains(side)) || (q && !m.textContent.toLocaleLowerCase('${XT.lang}').includes(q));
     });
     document.querySelectorAll('.note').forEach((n) => (n.hidden = !!(side || q)));
   };
@@ -454,12 +459,12 @@ ${body}
   // Var olan arşive ekler. full değilse aşağıdan yukarı okur ve arşivdeki 30 mesaj art arda
   // görülünce durur: yalnız yeniler okunur.
   async function append(old, { full = false, progress } = {}) {
-    if (/<div class="msg [^>]*data-state=/.test(old)) throw new Error('Bu bir doğrulama sonucu. "X-Arsiv_…" dosyasını seç.');
+    if (/<div class="msg [^>]*data-state=/.test(old)) throw new Error(T`Bu bir doğrulama sonucu. "X-Arsiv_…" dosyasını seç.`);
     const known = knownIds(old);
-    if (!known.size) throw new Error('Bu dosyada mesaj kimliği yok (eski biçim). "Baştan arşivle"yi kullan.');
+    if (!known.size) throw new Error(T`Bu dosyada mesaj kimliği yok (eski biçim). "Baştan arşivle"yi kullan.`);
     const key = XT.index.chatKey();
     const saved = old.match(/<meta name="x-chat" content="([^"]+)"/)?.[1];
-    if (saved && saved !== key) throw new Error('Bu arşiv başka bir sohbetin.');
+    if (saved && saved !== key) throw new Error(T`Bu arşiv başka bir sohbetin.`);
 
     const chat = openChat();
     const list = [];
@@ -482,7 +487,7 @@ ${body}
       true,
     );
     if (chat.stopped()) return { stopped: true };
-    if (!hit) throw new Error('Arşivdeki hiçbir mesaj bu sohbette görülmedi; yanlış dosya olabilir. Hiçbir şey değiştirilmedi.');
+    if (!hit) throw new Error(T`Arşivdeki hiçbir mesaj bu sohbette görülmedi; yanlış dosya olabilir. Hiçbir şey değiştirilmedi.`);
 
     const now = new Date();
     let { html, added } = merge(old, list.reverse(), now);
@@ -496,7 +501,7 @@ ${body}
   // Tüm sohbeti okuyup arşiv kaydıyla karşılaştırır. Kayıtta olup görülmeyen varsa ikinci kez bakar.
   async function check(progress) {
     const known = await XT.index.load(XT.index.chatKey());
-    if (!known.size) throw new Error('Bu sohbet henüz arşivlenmedi.');
+    if (!known.size) throw new Error(T`Bu sohbet henüz arşivlenmedi.`);
     const chat = openChat();
     const seen = new Set();
     const visit = (entry) => {

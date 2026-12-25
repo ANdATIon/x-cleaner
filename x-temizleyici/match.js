@@ -5,6 +5,7 @@
 (() => {
   'use strict';
   const XT = (window.XT = window.XT || {});
+  const T = XT.t;
   const HOST = 'xt-eslestirme-host';
   const WINDOW = 40; // odaktaki kartın her iki yanında en çok bu kadar kart çizilir
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -60,12 +61,12 @@
   const MARK = { wait: '○', ok1: '✓', ok2: '✓✓', extra: '+', missing: '?', changed: '≠', once: '!', gone: '⌫', alive: '!' };
   const fine = (state) => state === 'ok2' || state === 'gone';
   const WHY = {
-    gone: 'Bu mesaj silindi.',
-    alive: 'Silindi diye işaretliydi ama sohbette hâlâ duruyor.',
-    extra: 'Eşleşme dışı: listede yoktu, sohbette bulundu.',
-    missing: 'Listede var ama sohbette bulunamadı.',
-    changed: 'Sohbetteki hali listedekinden farklı.',
-    once: 'İki taramanın yalnız birinde görüldü.',
+    gone: T`Bu mesaj silindi.`,
+    alive: T`Silindi diye işaretliydi ama sohbette hâlâ duruyor.`,
+    extra: T`Eşleşme dışı: listede yoktu, sohbette bulundu.`,
+    missing: T`Listede var ama sohbette bulunamadı.`,
+    changed: T`Sohbetteki hali listedekinden farklı.`,
+    once: T`İki taramanın yalnız birinde görüldü.`,
   };
 
   const key = (m) => [m.own, m.time, m.body.replace(/\s+/g, ' ').trim(), m.attachments].join('|');
@@ -88,7 +89,7 @@
         gone: !!el.querySelector('.gone'),
       };
     });
-    if (!list.length) throw new Error('Bu dosyada mesaj yok. "X-Arsiv_…" ya da "X-Dogrulama_…" dosyasını seç.');
+    if (!list.length) throw new Error(T`Bu dosyada mesaj yok. "X-Arsiv_…" ya da "X-Dogrulama_…" dosyasını seç.`);
     return {
       title: doc.querySelector('h1')?.textContent || '',
       summary: doc.querySelector('.summary')?.textContent || '',
@@ -101,14 +102,14 @@
   function reportHtml(title, cards, summary) {
     const rows = cards.map((c) => {
       const mark = `${MARK[c.state]} ${WHY[c.state] || ''}`.trim();
-      const meta = [`${c.m.own ? 'Sen' : 'Karşı'} #${c.n}`, c.m.time, mark].filter(Boolean).join(' · ');
-      return `<div class="msg ${c.m.own ? 'own' : 'other'}" data-id="${esc(c.liveId || c.m.id)}" data-live="${c.liveId ? 1 : 0}" data-state="${c.state}"><div class="bubble">${esc(c.m.body)}${'<i>[ek]</i>'.repeat(c.m.attachments)}</div><div class="meta">${esc(meta)}</div></div>`;
+      const meta = [`${c.m.own ? T`Sen` : T`Karşı`} #${c.n}`, c.m.time, mark].filter(Boolean).join(' · ');
+      return `<div class="msg ${c.m.own ? 'own' : 'other'}" data-id="${esc(c.liveId || c.m.id)}" data-live="${c.liveId ? 1 : 0}" data-state="${c.state}"><div class="bubble">${esc(c.m.body)}${'<i>[+]</i>'.repeat(c.m.attachments)}</div><div class="meta">${esc(meta)}</div></div>`;
     });
     return `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="${XT.lang}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} – doğrulama sonucu</title>
+<title>${esc(title)} – ${T`doğrulama sonucu`}</title>
 <style>
   body { margin: 0; background: #000; color: #e7e9ea; font: 14px/1.4 system-ui, sans-serif; }
   header { position: sticky; top: 0; z-index: 1; background: #000e; border-bottom: 1px solid #2f3336; padding: 12px 16px; }
@@ -131,9 +132,9 @@
 <header>
   <h1>${esc(title)}</h1>
   <p class="summary">${esc(summary)}</p>
-  <p class="summary">Bir mesajı sohbette görmek için: X'te sohbeti aç → İkili doğrulama → bu dosyayı seç → karta tıkla.</p>
-  <button class="on" data-f="">Hepsi</button> <button data-f="bad">Yalnız sorunlar</button> <button data-f="own">Benim</button> <button data-f="other">Karşı taraf</button>
-  <input type="search" placeholder="Ara">
+  <p class="summary">${esc(T`Bir mesajı sohbette görmek için: X'te sohbeti aç → İkili doğrulama → bu dosyayı seç → karta tıkla.`)}</p>
+  <button class="on" data-f="">${T`Hepsi`}</button> <button data-f="bad">${T`Yalnız sorunlar`}</button> <button data-f="own">${T`Benim`}</button> <button data-f="other">${T`Karşı taraf`}</button>
+  <input type="search" placeholder="${T`Ara`}">
 </header>
 <main>
 ${rows.join('\n')}
@@ -142,10 +143,10 @@ ${rows.join('\n')}
   let filter = '';
   const search = document.querySelector('input');
   const apply = () => {
-    const q = search.value.toLocaleLowerCase('tr');
+    const q = search.value.toLocaleLowerCase('${XT.lang}');
     document.querySelectorAll('.msg').forEach((m) => {
       const out = filter === 'bad' ? m.dataset.state === 'ok2' || m.dataset.state === 'gone' : !!filter && !m.classList.contains(filter);
-      m.hidden = out || (!!q && !m.textContent.toLocaleLowerCase('tr').includes(q));
+      m.hidden = out || (!!q && !m.textContent.toLocaleLowerCase('${XT.lang}').includes(q));
     });
   };
   search.oninput = apply;
@@ -159,7 +160,7 @@ ${rows.join('\n')}
   }
 
   function save(view) {
-    const safe = view.title.replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 30).replace(/^_+|_+$/g, '') || 'sohbet';
+    const safe = view.title.replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 30).replace(/^_+|_+$/g, '') || T`Sohbet`;
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     const url = URL.createObjectURL(
       new Blob([reportHtml(view.title, view.cards, view.summary)], { type: 'text/html;charset=utf-8' }),
@@ -205,19 +206,19 @@ ${rows.join('\n')}
       b.hidden = hidden;
       return b;
     };
-    const saveButton = button('⬇ Sonucu indir', true);
+    const saveButton = button(T`⬇ Sonucu indir`, true);
     saveButton.className = 'main';
-    const pop = button('⧉ Ayrı pencere');
-    const full = button('⛶ Tam ekran', true);
-    const first = button('⤒ Başa');
-    const end = button('⤓ Sona');
-    const only = button('Yalnız sorunlar');
-    const again = button('Yeni doğrulama', true);
-    const stop = button('Durdur');
-    const close = button('Kapat');
-    header.append(h('b', '', `İkili doğrulama · ${title}`), saveButton, pop, full, first, end, only, again, stop, close);
+    const pop = button(T`⧉ Ayrı pencere`);
+    const full = button(T`⛶ Tam ekran`, true);
+    const first = button(T`⤒ Başa`);
+    const end = button(T`⤓ Sona`);
+    const only = button(T`Yalnız sorunlar`);
+    const again = button(T`Yeni doğrulama`, true);
+    const stop = button(T`Durdur`);
+    const close = button(T`Kapat`);
+    header.append(h('b', '', T`İkili doğrulama · ${title}`), saveButton, pop, full, first, end, only, again, stop, close);
     const steps = h('div', 'steps');
-    ['① Liste', '② Eşleştirme', '③ Yeniden tarama', '④ Sonuç'].forEach((t) => steps.append(h('span', 'step', t)));
+    [T`① Liste`, T`② Eşleştirme`, T`③ Yeniden tarama`, T`④ Sonuç`].forEach((t) => steps.append(h('span', 'step', t)));
     const heads = h('div', 'heads');
     const headOther = h('span');
     const headOwn = h('span');
@@ -249,14 +250,14 @@ ${rows.join('\n')}
 
     function writeHeads() {
       for (const [own, el, name] of [
-        [false, headOther, 'Gelenler'],
-        [true, headOwn, 'Benim mesajlarım'],
+        [false, headOther, T`Gelenler`],
+        [true, headOwn, T`Benim mesajlarım`],
       ]) {
         const get = (s) => counts[own][s] || 0;
         const total = Object.values(counts[own]).reduce((a, b) => a + b, 0);
         const problems = total - get('wait') - get('ok1') - get('ok2') - get('gone');
-        const gone = get('gone') ? ` · silinen ${get('gone')}` : '';
-        el.textContent = `${name}: ${total} · ✓ ${get('ok1') + get('ok2')} · ✓✓ ${get('ok2')}${gone}${problems ? ` · sorun ${problems}` : ''}`;
+        const gone = get('gone') ? T` · silinen ${get('gone')}` : '';
+        el.textContent = `${name}: ${total} · ✓ ${get('ok1') + get('ok2')} · ✓✓ ${get('ok2')}${gone}${problems ? T` · sorun ${problems}` : ''}`;
       }
     }
 
@@ -268,11 +269,11 @@ ${rows.join('\n')}
 
     function build(card) {
       const el = h('div', `card ${card.m.own ? 'own' : 'other'}${card === view.selected ? ' selected' : ''}`);
-      const label = [`${card.m.own ? 'Sen' : 'Karşı'}${card.n ? ` #${card.n}` : ''}`, card.m.time].filter(Boolean).join(' · ');
+      const label = [`${card.m.own ? T`Sen` : T`Karşı`}${card.n ? ` #${card.n}` : ''}`, card.m.time].filter(Boolean).join(' · ');
       const content = h('div');
       content.append(
         h('div', 'meta', label),
-        h('div', 'text', card.m.body || (card.m.attachments ? '[görsel / ek]' : '')),
+        h('div', 'text', card.m.body || (card.m.attachments ? T`[görsel / ek]` : '')),
         h('div', 'why'),
       );
       el.append(h('span', 'badge'), content);
@@ -402,7 +403,7 @@ ${rows.join('\n')}
     view.finish = (summary, kind, saved = false) => {
       view.done = true;
       view.summary = summary; // dosyaya yalnız sonuç yazılır, ekrana ipucu da eklenir
-      view.say(`${summary}${saved ? '' : ' Kaybolmaması için "Sonucu indir"e bas.'} Karta tıklayınca sohbette gösterir.`, kind);
+      view.say(`${summary}${saved ? '' : ` ${T`Kaybolmaması için "Sonucu indir"e bas.`}`} ${T`Karta tıklayınca sohbette gösterir.`}`, kind);
       saveButton.hidden = false;
       again.hidden = false;
       stop.hidden = true;
@@ -417,10 +418,10 @@ ${rows.join('\n')}
         input.type = 'file';
         input.accept = '.html';
         input.hidden = true;
-        const pick = h('label', 'file', 'Arşiv ya da sonuç dosyası seç');
+        const pick = h('label', 'file', T`Arşiv ya da sonuç dosyası seç`);
         pick.append(input);
-        const fresh = h('button', '', 'Dosyasız başla (listeyi kendisi çıkarır)');
-        view.say('X-Arsiv dosyasıyla eşleştir, kayıtlı X-Dogrulama sonucunu aç ya da dosyasız başla. Hiçbir mesaj silinmez. ');
+        const fresh = h('button', '', T`Dosyasız başla (listeyi kendisi çıkarır)`);
+        view.say(`${T`X-Arsiv dosyasıyla eşleştir, kayıtlı X-Dogrulama sonucunu aç ya da dosyasız başla. Hiçbir mesaj silinmez.`} `);
         banner.append(pick, ' ', fresh);
         const done = (value) => {
           pick.remove();
@@ -465,10 +466,10 @@ ${rows.join('\n')}
     pop.onclick = () => {
       if (view.popup && !view.popup.closed) return view.popup.focus();
       const win = window.open('', 'xt-dogrulama', 'popup,width=560,height=860');
-      if (!win) return view.say('Ayrı pencere engellendi: adres çubuğundan açılır pencereye izin ver.', 'bad');
+      if (!win) return view.say(T`Ayrı pencere engellendi: adres çubuğundan açılır pencereye izin ver.`, 'bad');
       view.dock(false);
       view.popup = win;
-      win.document.title = `İkili doğrulama · ${title}`;
+      win.document.title = T`İkili doğrulama · ${title}`;
       win.document.body.replaceChildren(host); // ekran o pencereye taşınır, sonuç aynı kalır
       win.addEventListener('pagehide', () => {
         if (view.popup !== win) return;
@@ -479,15 +480,15 @@ ${rows.join('\n')}
     };
     again.onclick = () => {
       if (!view.saved && !sure) {
-        again.textContent = 'Emin misin? Bu sonuç silinir';
+        again.textContent = T`Emin misin? Bu sonuç silinir`;
         sure = setTimeout(() => {
           sure = 0;
-          again.textContent = 'Yeni doğrulama';
+          again.textContent = T`Yeni doğrulama`;
         }, 4000);
         return;
       }
       view.discard();
-      XT.log?.('Sonuç kapatıldı. Yeni doğrulama için "İkili doğrulama"ya bas.', 'info');
+      XT.log?.(T`Sonuç kapatıldı. Yeni doğrulama için "İkili doğrulama"ya bas.`, 'info');
     };
     stop.onclick = () => {
       if (XT.job) XT.job.stop = true;
@@ -507,7 +508,7 @@ ${rows.join('\n')}
   async function reveal(view, card) {
     if (XT.job?.running) return;
     view.select(card);
-    if (location.pathname !== view.path) return view.say('Bu sonuç başka bir sohbete ait. Önce o sohbeti aç.', 'bad');
+    if (location.pathname !== view.path) return view.say(T`Bu sonuç başka bir sohbete ait. Önce o sohbeti aç.`, 'bad');
     let target = card;
     if (!target.liveId) {
       const i = view.cards.indexOf(card);
@@ -569,7 +570,7 @@ ${rows.join('\n')}
     if (current?.done && (current.path === location.pathname || !current.saved)) {
       current.show();
       if (current.path !== location.pathname) {
-        current.say('Bu, önceki sohbetin sonucu. İndir ya da "Yeni doğrulama"ya bas, sonra bu sohbette başlat.', 'bad');
+        current.say(T`Bu, önceki sohbetin sonucu. İndir ya da "Yeni doğrulama"ya bas, sonra bu sohbette başlat.`, 'bad');
       }
       return null;
     }
@@ -584,7 +585,7 @@ ${rows.join('\n')}
     // ① Liste
     view.step(1);
     if (choice.file) {
-      view.say('Dosya okunuyor…');
+      view.say(T`Dosya okunuyor…`);
       let archive;
       try {
         archive = parseArchive(await choice.file.text());
@@ -593,7 +594,7 @@ ${rows.join('\n')}
         throw error;
       }
       const other = archive.title && archive.title !== chat.title;
-      if (other) XT.log?.('Dikkat: bu dosya başka bir sohbete ait olabilir.', 'err');
+      if (other) XT.log?.(T`Dikkat: bu dosya başka bir sohbete ait olabilir.`, 'err');
       if (archive.saved) {
         // Kayıtlı sonuç: yeniden tarama yok.
         for (const m of archive.list) {
@@ -614,7 +615,7 @@ ${rows.join('\n')}
       view.renumber();
       await XT.archive.toEnd(chat, 1);
     } else {
-      view.say('Liste çıkarılıyor: sohbetin başına gidilip sonuna kadar okunuyor…');
+      view.say(T`Liste çıkarılıyor: sohbetin başına gidilip sonuna kadar okunuyor…`);
       await XT.archive.toEnd(chat, -1);
       await XT.archive.walk(chat, 1, (m) => {
         if (!m.note) view.add(live(m));
@@ -634,11 +635,11 @@ ${rows.join('\n')}
       card.liveId = id;
       found.set(id, card);
     };
-    const keepVisible = 'Uzun sohbette bu dakikalar sürer; X sekmesini önde tut (arkaya alınırsa bekler).';
+    const keepVisible = T`Uzun sohbette bu dakikalar sürer; X sekmesini önde tut (arkaya alınırsa bekler).`;
 
     // ② Eşleştirme: alttan yukarı.
     view.step(2);
-    view.say(`1. doğrulama: listedeki her mesaj sohbette aranıyor… ${keepVisible}`);
+    view.say(T`1. doğrulama: listedeki her mesaj sohbette aranıyor… ${keepVisible}`);
     let last = null;
     await XT.archive.walk(chat, -1, (entry) => {
       if (entry.note) return;
@@ -660,7 +661,7 @@ ${rows.join('\n')}
 
     // ③ Yeniden tarama: yukarıdan aşağı.
     view.step(3);
-    view.say(`2. doğrulama: sohbet yeniden taranıyor, eşleşme dışı mesaj aranıyor… ${keepVisible}`);
+    view.say(T`2. doğrulama: sohbet yeniden taranıyor, eşleşme dışı mesaj aranıyor… ${keepVisible}`);
     last = null;
     await XT.archive.walk(chat, 1, (entry) => {
       if (entry.note) return;
@@ -691,13 +692,13 @@ ${rows.join('\n')}
 
     const result = outcome(view);
     const { mine, others, gone, problems } = result;
-    const removed = gone ? ` Silinen: ${gone}.` : '';
-    if (!complete) view.finish('Yarıda kesildi. Sonuç geçerli değil.', 'bad');
+    const removed = gone ? T` Silinen: ${gone}.` : '';
+    if (!complete) view.finish(T`Yarıda kesildi. Sonuç geçerli değil.`, 'bad');
     else if (!problems) {
-      view.finish(`✓✓ Hepsi eşleşti: senin ${mine.ok}/${mine.total}, gelen ${others.ok}/${others.total}. Eşleşme dışı mesaj yok.${removed}`, 'ok');
+      view.finish(T`✓✓ Hepsi eşleşti: senin ${mine.ok}/${mine.total}, gelen ${others.ok}/${others.total}. Eşleşme dışı mesaj yok.${removed}`, 'ok');
     } else {
       view.finish(
-        `${problems} mesajda sorun var (senin ${mine.ok}/${mine.total}, gelen ${others.ok}/${others.total} eşleşti). Tarama sırasında gelen yeni mesaj da sorun sayılır.${removed}`,
+        T`${problems} mesajda sorun var (senin ${mine.ok}/${mine.total}, gelen ${others.ok}/${others.total} eşleşti). Tarama sırasında gelen yeni mesaj da sorun sayılır.${removed}`,
         'bad',
       );
     }

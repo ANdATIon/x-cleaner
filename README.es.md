@@ -4,7 +4,7 @@
 
 Extensión de navegador (Manifest V3, pensada para Brave) que añade un pequeño panel arriba a la derecha en X. Archiva el chat abierto, marca los mensajes archivados y borra tus mensajes y publicaciones. No envía datos a ningún sitio; pulsa por ti los botones de la pantalla.
 
-> **El panel está en turco.** Abajo los nombres aparecen tal como se ven, con su traducción. La interfaz de X debe estar en **inglés o turco**.
+> Elige el idioma del panel (TR, EN, DE, ES, FR) en el menú junto al título; la página se recarga. Abajo están los nombres en español. La interfaz de X debe estar en **inglés o turco**.
 
 ## Lee esto primero
 
@@ -24,25 +24,25 @@ Extensión de navegador (Manifest V3, pensada para Brave) que añade un pequeño
 
 Tras actualizar: pulsa **↻** en `brave://extensions` y **F5** en la pestaña de X. No lo hagas mientras se está borrando.
 
-## Archivo – `Arşivle` (no borra nada)
+## Archivo – `Archivar` (no borra nada)
 
-Abre un chat → **Arşivle** (Archivar) → elige:
+Abre un chat → **Archivar** → elige:
 
-- **Eski arşive yalnız yenileri ekle** (añadir solo lo nuevo): elige el archivo antiguo `X-Arsiv_…html`. Lee de abajo arriba, se detiene tras 30 mensajes ya archivados y descarga un **archivo nuevo**. El antiguo se conserva.
-- **Baştan hepsini arşivle** (archivar todo): lee el chat entero.
+- **Añadir solo lo nuevo al archivo**: elige el archivo antiguo `X-Arsiv_…html`. Lee de abajo arriba, se detiene tras 30 mensajes ya archivados y descarga un **archivo nuevo**. El antiguo se conserva.
+- **Archivar todo de nuevo**: lee el chat entero.
 
 El archivo se abre como una vista de chat. **Contiene tus mensajes privados sin cifrar.** No se guardan vídeos ni mensajes de voz.
 
 ### Marcas junto a los mensajes
 
 - **✓ a1b2c3** – está en el archivo.
-- **● yok a1b2c3** – no está en el archivo.
+- **● nuevo a1b2c3** – no está en el archivo.
 
-El código de seis caracteres también aparece en el archivo. La comparación usa el identificador completo de X. Para las marcas solo se guardan identificadores (sin texto) en tu equipo. Para olvidarlos: **Gelişmiş → Bu sohbetin arşiv kaydını unut**.
+El código de seis caracteres también aparece en el archivo. La comparación usa el identificador completo de X. Para las marcas solo se guardan identificadores (sin texto) en tu equipo. Para olvidarlos: **Avanzado → Olvidar el registro de este chat**.
 
-**Tüm sohbeti kontrol et** (revisar todo el chat) cuenta los que faltan; **Eksikleri arşive ekle** los añade.
+**Revisar todo el chat** cuenta los que faltan; **Añadir los que faltan** los añade.
 
-## Borrar mensajes – `Mesajları sil`
+## Borrar mensajes – `Borrar mensajes`
 
 O **tus mensajes (para todos)** o **los de la otra parte (solo para ti)**; nunca ambos a la vez.
 
@@ -59,8 +59,8 @@ En tu mensaje, **Delete** muestra **Just me** y debajo, en rojo, **Everyone**, q
 
 1. Archiva.
 2. Escribe `test` en el chat.
-3. **Prova (silmez)** (ensayo, no borra): enmarca en amarillo la fila que pulsaría. Si está en **Everyone**, responde **Evet** (sí).
-4. Con **En fazla** (máximo) en **1**, pulsa **Sil** (Borrar) dos veces. `test` debe desaparecer.
+3. **Ensayo (no borra)**: enmarca en amarillo la fila que pulsaría. Si está en **Everyone**, responde **Sí**.
+4. Con **Como máximo** en **1**, pulsa **Borrar** dos veces. `test` debe desaparecer.
 5. Después 10, y luego vacío (todos).
 
 El ensayo se exige una vez por pestaña nueva y tras cada actualización.
@@ -69,8 +69,8 @@ El ensayo se exige una vez por pestaña nueva y tras cada actualización.
 
 - Desde el último hacia atrás / desde el primero hacia delante.
 - Desde la posición en pantalla, hacia atrás / delante.
-- **Şu koddan başla** (empezar en este código).
-- **Kaldığım yerden** (continuar): se selecciona solo tras un borrado.
+- **Empezar en código (opcional)**.
+- **Continuar**: se selecciona solo tras un borrado.
 
 X no permite saltar a un mensaje; el programa se desplaza hasta él. Los mensajes sin **Everyone** se intentan una vez y después se omiten.
 
@@ -78,32 +78,32 @@ X no permite saltar a un mensaje; el programa se desplaza hasta él. Los mensaje
 
 La lista de lo que hay que borrar sale de tu archivo.
 
-1. Elige **Arşivden: koddan eskiye** (desde el código hacia los antiguos) o **koddan yeniye** (hacia los nuevos).
-2. **Arşiv dosyasını seç** (elegir archivo).
+1. Elige **Del archivo: del código a antiguos** o **Del archivo: del código a nuevos**.
+2. **Elegir archivo**.
 3. Escribe el código inicial (vacío = desde el más nuevo / antiguo).
-4. Indica la cantidad. **Say** (contar) muestra cuántos hay sin tocar el chat.
-5. Pulsa **Sil** dos veces.
+4. Indica la cantidad. **Contar** muestra cuántos hay sin tocar el chat.
+5. Pulsa **Borrar** dos veces.
 
-Solo toca **los mensajes de esa lista**, omite los que ya no existen y descarga un **archivo nuevo** donde los borrados salen tachados con **Bu mesaj silindi** (mensaje borrado). El límite de X (500 cada 15 minutos) sigue vigente. Solo se registran los borrados hechos con la versión 0.16.0 o posterior. Permite las descargas múltiples si se pregunta.
+Solo toca **los mensajes de esa lista**, omite los que ya no existen y descarga un **archivo nuevo** donde los borrados salen tachados con **Este mensaje fue borrado**. El límite de X (500 cada 15 minutos) sigue vigente. Solo se registran los borrados hechos con la versión 0.16.0 o posterior. Permite las descargas múltiples si se pregunta.
 
-## Doble verificación – `İkili doğrulama` (no borra nada)
+## Doble verificación – `Doble verificación` (no borra nada)
 
-Sección **Arşiv** → **İkili doğrulama** → elige el archivo. Cada mensaje se busca en el chat (✓) y luego se recorre otra vez (✓✓). Los borrados salen como **⌫** y no cuentan como problema; los marcados como borrados que siguen ahí salen en rojo. En chats largos tarda minutos; mantén la pestaña delante.
+Sección **Archivo** → **Doble verificación** → elige el archivo. Cada mensaje se busca en el chat (✓) y luego se recorre otra vez (✓✓). Los borrados salen como **⌫** y no cuentan como problema; los marcados como borrados que siguen ahí salen en rojo. En chats largos tarda minutos; mantén la pestaña delante.
 
 ## Para no borrar lo que no es
 
 - Solo borra desde el punto inicial, en la dirección elegida y **en orden**. Si te desplazas, vuelve a su sitio o se detiene.
 - No toca los mensajes que envíes mientras trabaja.
-- **Durdur** (detener) o cambiar de chat protege también el mensaje con el menú abierto.
+- **Detener** o cambiar de chat protege también el mensaje con el menú abierto.
 - El texto de confirmación dice dónde empezará. Léelo antes del segundo clic.
 - El intervalo de fechas solo funciona con «desde el primero» y «desde el último». Sin fecha legible no se toca.
 
-## Borrar publicaciones – `Gönderiler`
+## Borrar publicaciones – `Publicaciones`
 
-1. En la pestaña **Gönderiler** elige una fecha.
-2. Pulsa **Bu tarihten eskileri aramada aç** (abrir las anteriores en la búsqueda).
-3. Tras recargar, elige la fecha otra vez, límite **1**, pulsa **Sil** dos veces. Escribe tu usuario si está vacío.
-4. El enlace **aç** del registro debe decir que la página no existe.
+1. En la pestaña **Publicaciones** elige una fecha.
+2. Pulsa **Abrir anteriores en la búsqueda**.
+3. Tras recargar, elige la fecha otra vez, límite **1**, pulsa **Borrar** dos veces. Escribe tu usuario si está vacío.
+4. El enlace **abrir** del registro debe decir que la página no existe.
 
 El perfil solo muestra unas 3200 publicaciones; para las anteriores usa la búsqueda.
 
@@ -126,4 +126,4 @@ Abre `http://localhost:8765/test/guvenlik.html`.
 
 ## Si algo falla
 
-**Gelişmiş → İncele (silmez)** genera un informe sin texto de mensajes, usuarios ni identificadores. Adjúntalo a un issue. Mantén la pestaña de X delante y no tapes por completo la ventana.
+**Avanzado → Inspeccionar (no borra)** genera un informe sin texto de mensajes, usuarios ni identificadores. Adjúntalo a un issue. Mantén la pestaña de X delante y no tapes por completo la ventana.

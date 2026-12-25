@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
   "name": "X Temizleyici",
-  "version": "0.16.0",
-  "description": "Kendi X gönderilerini ve sohbet mesajlarını toplu siler. Ağ isteği yapmaz; sayfadaki düğmelere senin yerine basar.",
+  "version": "0.17.0",
+  "description": "__MSG_description__",
+  "default_locale": "tr",
   "permissions": ["storage", "webRequest"],
   "host_permissions": ["https://x.com/*", "https://api.x.com/*"],
   "background": { "service_worker": "limit-bg.js" },
   "content_scripts": [
     {
       "matches": ["https://x.com/*"],
-      "js": ["core.js", "lock.js", "pace.js", "limit.js", "index.js", "tweets.js", "dates.js", "chat.js", "export.js", "match.js", "probe.js", "marks.js", "panel.js"],
+      "js": ["core.js", "i18n.js", "lock.js", "pace.js", "limit.js", "index.js", "tweets.js", "dates.js", "chat.js", "export.js", "match.js", "probe.js", "marks.js", "panel.js"],
       "run_at": "document_idle"
     }
   ]

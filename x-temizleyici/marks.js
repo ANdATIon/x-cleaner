@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   const XT = window.XT;
+  const T = XT.t;
 
   const CSS = `
     [data-dm-message-row][data-xt]::after { content: attr(data-xt); position: absolute; top: 50%; left: 4px; transform: translateY(-50%); font: 10px/1 ui-monospace, Consolas, monospace; white-space: nowrap; pointer-events: none; color: #00ba7c; }
@@ -31,7 +32,7 @@
       if (!row) continue;
       const id = item.getAttribute('data-dm-item-key');
       const on = enabled && known.size > 0;
-      const text = on ? `${known.has(id) ? '✓' : '● yok'} ${XT.index.code(id)}` : null;
+      const text = on ? `${known.has(id) ? '✓' : `● ${T`yok`}`} ${XT.index.code(id)}` : null;
       if (row.getAttribute('data-xt') !== text) {
         if (text) row.setAttribute('data-xt', text);
         else row.removeAttribute('data-xt');

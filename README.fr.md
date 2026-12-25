@@ -4,7 +4,7 @@
 
 Extension de navigateur (Manifest V3, conçue pour Brave) qui ajoute un petit panneau en haut à droite de X. Elle archive la conversation ouverte, marque les messages archivés et supprime vos messages et publications. Elle n'envoie aucune donnée ; elle appuie à votre place sur les boutons à l'écran.
 
-> **Le panneau est en turc.** Les noms sont donnés ci-dessous tels qu'ils apparaissent, avec leur traduction. L'interface de X doit être en **anglais ou en turc**.
+> Choisissez la langue du panneau (TR, EN, DE, ES, FR) dans le menu à côté du titre ; la page se recharge. Les noms ci-dessous sont les noms français. L’interface de X doit être en **anglais ou en turc**.
 
 ## À lire d'abord
 
@@ -24,25 +24,25 @@ Extension de navigateur (Manifest V3, conçue pour Brave) qui ajoute un petit pa
 
 Après une mise à jour : **↻** dans `brave://extensions`, puis **F5** sur l'onglet X. Pas pendant une suppression.
 
-## Archive – `Arşivle` (ne supprime rien)
+## Archive – `Archiver` (ne supprime rien)
 
-Ouvrez une conversation → **Arşivle** (Archiver) → au choix :
+Ouvrez une conversation → **Archiver** → au choix :
 
-- **Eski arşive yalnız yenileri ekle** (ajouter seulement les nouveaux) : choisissez l'ancien fichier `X-Arsiv_…html`. La lecture part du bas, s'arrête après 30 messages déjà archivés et télécharge un **nouveau fichier**. L'ancien est conservé.
-- **Baştan hepsini arşivle** (tout archiver) : lit toute la conversation.
+- **Ajouter les nouveaux à l’archive** : choisissez l'ancien fichier `X-Arsiv_…html`. La lecture part du bas, s'arrête après 30 messages déjà archivés et télécharge un **nouveau fichier**. L'ancien est conservé.
+- **Tout réarchiver** : lit toute la conversation.
 
 Le fichier s'ouvre comme une conversation. **Il contient vos messages privés sans chiffrement.** Les vidéos et messages vocaux ne sont pas enregistrés.
 
 ### Marques à côté des messages
 
 - **✓ a1b2c3** – dans l'archive.
-- **● yok a1b2c3** – absent de l'archive.
+- **● nouveau a1b2c3** – absent de l'archive.
 
-Le code à six caractères figure aussi dans le fichier. La comparaison utilise l'identifiant complet de X. Seuls les identifiants (sans texte) sont conservés sur votre ordinateur. Pour les oublier : **Gelişmiş → Bu sohbetin arşiv kaydını unut**.
+Le code à six caractères figure aussi dans le fichier. La comparaison utilise l'identifiant complet de X. Seuls les identifiants (sans texte) sont conservés sur votre ordinateur. Pour les oublier : **Avancé → Oublier l’index de cette conversation**.
 
-**Tüm sohbeti kontrol et** (vérifier toute la conversation) compte les manquants ; **Eksikleri arşive ekle** les ajoute.
+**Vérifier toute la conversation** compte les manquants ; **Ajouter les manquants** les ajoute.
 
-## Supprimer des messages – `Mesajları sil`
+## Supprimer des messages – `Supprimer des messages`
 
 Soit **vos messages (pour tous)**, soit **ceux de l'autre (pour vous seul)** ; jamais les deux à la fois.
 
@@ -59,8 +59,8 @@ Sur votre message, **Delete** affiche **Just me** puis, en rouge, **Everyone**, 
 
 1. Archivez.
 2. Écrivez `test` dans la conversation.
-3. **Prova (silmez)** (répétition, ne supprime rien) : la ligne visée est encadrée en jaune. Si c'est **Everyone**, répondez **Evet** (oui).
-4. Avec **En fazla** (au plus) à **1**, appuyez deux fois sur **Sil** (Supprimer). `test` doit disparaître.
+3. **Répétition (ne supprime rien)** : la ligne visée est encadrée en jaune. Si c'est **Everyone**, répondez **Oui**.
+4. Avec **Au plus** à **1**, appuyez deux fois sur **Supprimer**. `test` doit disparaître.
 5. Ensuite 10, puis vide (tous).
 
 La répétition est exigée une fois par nouvel onglet et après chaque mise à jour.
@@ -69,8 +69,8 @@ La répétition est exigée une fois par nouvel onglet et après chaque mise à 
 
 - Du dernier message vers l'arrière / du premier vers l'avant.
 - Depuis la position à l'écran.
-- **Şu koddan başla** (commencer à ce code).
-- **Kaldığım yerden** (reprendre) : sélectionné après une suppression.
+- **À partir du code (facultatif)**.
+- **Reprendre** : sélectionné après une suppression.
 
 X ne permet pas d'aller directement à un message ; le programme fait défiler. Les messages sans **Everyone** sont essayés une fois, puis ignorés.
 
@@ -78,32 +78,32 @@ X ne permet pas d'aller directement à un message ; le programme fait défiler. 
 
 La liste à supprimer vient de votre fichier d'archive.
 
-1. Choisissez **Arşivden: koddan eskiye** (du code vers les anciens) ou **koddan yeniye** (vers les récents).
-2. **Arşiv dosyasını seç** (choisir le fichier).
+1. Choisissez **Depuis l’archive : vers les anciens** ou **Depuis l’archive : vers les récents**.
+2. **Choisir le fichier d’archive**.
 3. Saisissez le code de départ (vide = depuis le plus récent / ancien).
-4. Indiquez le nombre. **Say** (compter) affiche le total sans toucher à la conversation.
-5. Appuyez deux fois sur **Sil**.
+4. Indiquez le nombre. **Compter** affiche le total sans toucher à la conversation.
+5. Appuyez deux fois sur **Supprimer**.
 
-Seuls **les messages de cette liste** sont touchés ; ceux déjà disparus sont ignorés. Une **nouvelle archive** est ensuite téléchargée, avec les messages supprimés barrés et notés **Bu mesaj silindi** (message supprimé). La limite de X (500 par 15 minutes) reste valable. Seules les suppressions faites avec la version 0.16.0 ou plus récente sont enregistrées. Autorisez les téléchargements multiples si on vous le demande.
+Seuls **les messages de cette liste** sont touchés ; ceux déjà disparus sont ignorés. Une **nouvelle archive** est ensuite téléchargée, avec les messages supprimés barrés et notés **Ce message a été supprimé**. La limite de X (500 par 15 minutes) reste valable. Seules les suppressions faites avec la version 0.16.0 ou plus récente sont enregistrées. Autorisez les téléchargements multiples si on vous le demande.
 
-## Double vérification – `İkili doğrulama` (ne supprime rien)
+## Double vérification – `Double vérification` (ne supprime rien)
 
-Section **Arşiv** → **İkili doğrulama** → choisissez le fichier. Chaque message est cherché dans la conversation (✓), puis elle est relue (✓✓). Les supprimés s'affichent **⌫** sans compter comme problème ; ceux notés supprimés mais toujours présents sont en rouge. Sur une longue conversation, comptez des minutes ; gardez l'onglet au premier plan.
+Section **Archive** → **Double vérification** → choisissez le fichier. Chaque message est cherché dans la conversation (✓), puis elle est relue (✓✓). Les supprimés s'affichent **⌫** sans compter comme problème ; ceux notés supprimés mais toujours présents sont en rouge. Sur une longue conversation, comptez des minutes ; gardez l'onglet au premier plan.
 
 ## Ne pas supprimer le mauvais message
 
 - Suppression uniquement depuis le départ, dans le sens choisi, **dans l'ordre**. Si vous faites défiler, le programme revient ou s'arrête.
 - Les messages envoyés pendant le travail ne sont pas touchés.
-- **Durdur** (arrêter) ou changer de conversation protège aussi le message dont le menu est ouvert.
+- **Arrêter** ou changer de conversation protège aussi le message dont le menu est ouvert.
 - Le texte de confirmation indique le point de départ. Lisez-le avant le second clic.
 - La plage de dates ne vaut que pour « depuis le premier » et « depuis le dernier ». Sans date lisible, rien n'est touché.
 
-## Supprimer des publications – `Gönderiler`
+## Supprimer des publications – `Publications`
 
-1. Dans l'onglet **Gönderiler**, choisissez une date.
-2. **Bu tarihten eskileri aramada aç** (ouvrir les plus anciennes dans la recherche).
-3. Après rechargement, rechoisissez la date, limite **1**, deux fois **Sil**. Saisissez votre nom d'utilisateur s'il est vide.
-4. Le lien **aç** du journal doit indiquer que la page n'existe pas.
+1. Dans l'onglet **Publications**, choisissez une date.
+2. **Ouvrir les anciennes dans la recherche**.
+3. Après rechargement, rechoisissez la date, limite **1**, deux fois **Supprimer**. Saisissez votre nom d'utilisateur s'il est vide.
+4. Le lien **ouvrir** du journal doit indiquer que la page n'existe pas.
 
 Le profil n'affiche qu'environ 3200 publications ; pour les plus anciennes, utilisez la recherche.
 
@@ -126,4 +126,4 @@ Ouvrez `http://localhost:8765/test/guvenlik.html`.
 
 ## En cas de problème
 
-**Gelişmiş → İncele (silmez)** produit un rapport sans texte de message, nom d'utilisateur ni identifiant. Joignez-le à un ticket (issue). Gardez l'onglet X au premier plan et ne recouvrez pas entièrement la fenêtre.
+**Avancé → Inspecter (ne supprime rien)** produit un rapport sans texte de message, nom d'utilisateur ni identifiant. Joignez-le à un ticket (issue). Gardez l'onglet X au premier plan et ne recouvrez pas entièrement la fenêtre.

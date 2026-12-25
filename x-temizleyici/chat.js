@@ -5,6 +5,7 @@
   const XT = window.XT;
   const { sleep, $, $$, shown, norm, hasLabel, waitFor, hover, openMenus, openDialogs, menuItems, openMenu, dismiss, remember } = XT.u;
   const L = XT.L;
+  const T = XT.t;
 
   const scroller = () => $('[data-testid="dm-message-scroller"]');
   const rows = () => {
@@ -28,7 +29,7 @@
   }
 
   const content = (row) => row.querySelector('[data-dm-message-focus-target$=":content"]') || row;
-  const preview = (row) => content(row).textContent.replace(/\s+/g, ' ').trim().slice(0, 40) || '(medya)';
+  const preview = (row) => content(row).textContent.replace(/\s+/g, ' ').trim().slice(0, 40) || T`(medya)`;
 
   // ---- Tarih ----
   // Mesaj satırının içindeki (ya da satırı saran) hiçbir yazı gün başlığı sayılmaz: yalnızca
@@ -88,7 +89,7 @@
 
   // Aranan mesaj ekranda değilse işin başladığı uçtan taranır (from: -1 en baş, +1 en alt): aranan
   // o uca yakındır. İleriye giden işte en alttan aramak uzun sohbette yarım saat sürüyordu.
-  async function seek(match, path, from, note = 'Başlangıç mesajı aranıyor…') {
+  async function seek(match, path, from, note = T`Başlangıç mesajı aranıyor…`) {
     const hit = () => ordered().reverse().find((r) => match(rowId(r))) || null;
     if (hit()) return hit();
     XT.log(note, 'info');
@@ -98,7 +99,7 @@
       const row = hit();
       if (row) return row;
       rows().forEach((r) => passed.add(rowId(r)));
-      XT.status(`Aranıyor… ${passed.size} mesaj geçildi`);
+      XT.status(T`Aranıyor… ${passed.size} mesaj geçildi`);
       if (!(await scrollStep(-from))) return hit();
     }
     return null;
@@ -115,8 +116,8 @@
     if (hits.length === 1) return { path, start: hits[0] };
     return {
       error: hits.length
-        ? `"${code}" kodu arşivde ${hits.length} mesajda var; yanındaki mesajın kodunu yaz.`
-        : `"${code}" kodu bu arşivde yok; hiçbir şeye dokunulmadı.`,
+        ? T`"${code}" kodu arşivde ${hits.length} mesajda var; yanındaki mesajın kodunu yaz.`
+        : T`"${code}" kodu bu arşivde yok; hiçbir şeye dokunulmadı.`,
     };
   }
 
@@ -247,7 +248,7 @@
     olderIds = [];
     let row = findRow(id);
     if (!row) return { error: { moved: true } };
-    if (side(row) !== want) return { error: skip('kimin mesajı olduğu kesin değil') };
+    if (side(row) !== want) return { error: skip(T`kimin mesajı olduğu kesin değil`) };
     // Menü açılamadıysa ve mesaj artık görünmüyorsa ekran kaymıştır: başarısız sayılmaz, yeniden gidilir.
     const fail = (reason) => ({ error: visible().some((r) => rowId(r) === id) ? reason : { moved: true } });
     unpin(scroller(), -1);
@@ -264,10 +265,10 @@
       hover(content(row));
       button = await waitFor(() => $(selector), 900 + i * 600);
     }
-    if (!button) return fail('⋯ düğmesi çıkmadı');
+    if (!button) return fail(T`⋯ düğmesi çıkmadı`);
 
     const menu = await openMenu(button);
-    if (!menu) return fail('menü açılmadı');
+    if (!menu) return fail(T`menü açılmadı`);
     const items = menuItems(menu);
     remember('menus', items);
     return { items, menu };
@@ -283,9 +284,9 @@
       return { error: result };
     };
     // X'te kendi mesajının menüsünde "Sil", karşınınkinde "Benim için sil" yazar.
-    if (items.some(XT.lock.isMe)) return give(skip('menüde "benim için sil" var, senin mesajın görünmüyor', true));
+    if (items.some(XT.lock.isMe)) return give(skip(T`menüde "benim için sil" var, senin mesajın görünmüyor`, true));
     const del = items.filter((i) => exactly(i, L.del));
-    if (del.length !== 1) return give(skip('"Sil" satırı yok'));
+    if (del.length !== 1) return give(skip(T`"Sil" satırı yok`));
 
     const before = new Set(openDialogs());
     // Uyarı penceresinde yazı olur. Emoji tepki seçicisi de "dialog" sayılıyor: onda harf yoktur.
@@ -301,13 +302,13 @@
       if (scroller() && !findRow(id)) return 'gone';
       return null;
     }, 3000);
-    if (found === 'gone') return { error: fatal('"Sil"e basınca sormadan silindi; "herkes için" olduğu doğrulanamadı') };
+    if (found === 'gone') return { error: fatal(T`"Sil"e basınca sormadan silindi; "herkes için" olduğu doğrulanamadı`) };
     if (found !== 'chooser') {
       if (found === 'dialog') {
-        if (XT.pace.isLimit(newDialog())) return give('X uyarı penceresi açtı');
+        if (XT.pace.isLimit(newDialog())) return give(T`X uyarı penceresi açtı`);
         remember('dialogs', controlsIn(newDialog()));
       }
-      return give(fatal('"Sil"den sonra "Herkes" seçimi çıkmadı'));
+      return give(fatal(T`"Sil"den sonra "Herkes" seçimi çıkmadı`));
     }
     // "Herkes" geç çizilirse mesaj yanlışlıkla "herkes yok" diye kalıcı atlanmasın.
     await waitFor(() => here().some((i) => exactly(i, L.everyone)), 800);
@@ -315,9 +316,9 @@
     const all = here();
     remember('menus', all);
     const choices = all.filter((i) => exactly(i, L.everyone));
-    if (!choices.length) return give(skip('"herkes" seçeneği yok', true));
-    if (choices.length > 1) return give(fatal('birden çok "herkes" satırı var'));
-    if (!isRed(choices[0])) return give(fatal('"Herkes" satırı kırmızı değil; X\'in menüsü değişmiş olabilir'));
+    if (!choices.length) return give(skip(T`"herkes" seçeneği yok`, true));
+    if (choices.length > 1) return give(fatal(T`birden çok "herkes" satırı var`));
+    if (!isRed(choices[0])) return give(fatal(T`"Herkes" satırı kırmızı değil; X'in menüsü değişmiş olabilir`));
     return { choice: choices[0], newDialog };
   }
 
@@ -348,11 +349,11 @@
         return null;
       }, 20000);
       if (result === 'dialog') {
-        if (XT.pace.isLimit(newDialog())) return 'X uyarı penceresi açtı';
+        if (XT.pace.isLimit(newDialog())) return T`X uyarı penceresi açtı`;
         remember('dialogs', controlsIn(newDialog()));
-        return fatal('"Herkes"ten sonra beklenmeyen bir pencere çıktı');
+        return fatal(T`"Herkes"ten sonra beklenmeyen bir pencere çıktı`);
       }
-      return result ? '' : 'mesaj ekranda kaldı';
+      return result ? '' : T`mesaj ekranda kaldı`;
     }
 
     const { items, error } = await openRowMenu(id, 'others');
@@ -361,7 +362,7 @@
     const first = items.find((i) => hasLabel(i, L.delForMe));
     if (!first) {
       await dismiss();
-      return skip('"benim için sil" seçeneği yok');
+      return skip(T`"benim için sil" seçeneği yok`);
     }
     const before = new Set(openDialogs());
     const newDialog = () => openDialogs().find((d) => !before.has(d));
@@ -376,20 +377,20 @@
       const ok = controls.find((el) => hasLabel(el, L.delForMe)) || controls.find((el) => hasLabel(el, [...L.del, ...L.confirm]));
       if (!ok) {
         await cancel(newDialog());
-        return 'onay düğmesi bulunamadı';
+        return T`onay düğmesi bulunamadı`;
       }
       ok.click();
     } else if (!next) {
       await dismiss();
-      return 'silme onayı görünmedi';
+      return T`silme onayı görünmedi`;
     }
-    return (await waitFor(() => scroller() && !findRow(id), 7000)) ? '' : 'mesaj ekranda kaldı';
+    return (await waitFor(() => scroller() && !findRow(id), 7000)) ? '' : T`mesaj ekranda kaldı`;
   }
 
   // Prova: en yeni mesajında programın basacağı satırı X'in kendi menüsünde gösterir, basmaz.
   // En alttakiler silinmiş olabilir: yukarı doğru, "Herkes"i olan ilk mesajına kadar gider.
   async function rehearse() {
-    if (!scroller()) throw new Error('Açık sohbet bulunamadı.');
+    if (!scroller()) throw new Error(T`Açık sohbet bulunamadı.`);
     const path = location.pathname;
     const stopped = () => XT.job.stop || location.pathname !== path || !scroller();
     // Prova boyunca "Herkes" de kilitli: bu işte hiçbir silme satırına basılamaz.
@@ -405,7 +406,7 @@
           .reverse()
           .find((r) => side(r) === 'mine' && !tried.has(rowId(r)));
         if (!row) {
-          XT.status('Prova: son mesajın aranıyor, yukarı çıkılıyor… (hiçbir şey silinmiyor)');
+          XT.status(T`Prova: son mesajın aranıyor, yukarı çıkılıyor… (hiçbir şey silinmiyor)`);
           if (!(await scrollStep(-1))) break;
           continue;
         }
@@ -418,23 +419,23 @@
           continue;
         }
         if (error?.moved && moved++ < 5) continue;
-        if (error) throw new Error(`Prova durdu: ${error.moved ? 'ekran sürekli kayıyor' : error.reason || error}. Hiçbir şey silinmedi.`);
-        XT.status('Prova: hiçbir şey silinmiyor. Menüye dokunma, sarı çerçeveye bak.');
+        if (error) throw new Error(T`Prova durdu: ${error.moved ? T`ekran sürekli kayıyor` : error.reason || error}. Hiçbir şey silinmedi.`);
+        XT.status(T`Prova: hiçbir şey silinmiyor. Menüye dokunma, sarı çerçeveye bak.`);
         const style = choice.style.cssText;
         choice.style.outline = '4px solid #ffd400';
         choice.style.outlineOffset = '-2px';
-        XT.log(`Prova: program “${choice.textContent.trim()}” satırına basacak (sarı çerçeve). Mesaj: ${text}`, 'ok');
+        XT.log(T`Prova: program “${choice.textContent.trim()}” satırına basacak (sarı çerçeve). Mesaj: ${text}`, 'ok');
         await sleep(5000);
         choice.style.cssText = style;
         await dismiss();
-        if (openMenus().length) XT.log('Menü açık kaldı: Esc ile kapat.', 'info');
+        if (openMenus().length) XT.log(T`Menü açık kaldı: Esc ile kapat.`, 'info');
         return true;
       }
       if (XT.job.stop || location.pathname !== path) return false;
       throw new Error(
         reason
-          ? `Prova yapılamadı: bakılan mesajlarının hiçbirinde "Herkes" yok (${reason}). Hiçbir şey silinmedi.`
-          : 'Bu sohbette senin mesajın bulunamadı. Sohbete “deneme” yazıp tekrar dene.',
+          ? T`Prova yapılamadı: bakılan mesajlarının hiçbirinde "Herkes" yok (${reason}). Hiçbir şey silinmedi.`
+          : T`Bu sohbette senin mesajın bulunamadı. Sohbete “deneme” yazıp tekrar dene.`,
       );
     } finally {
       lock.off();
@@ -452,8 +453,8 @@
       const tally = {};
       for (const label of lock.pressed()) tally[label] = (tally[label] || 0) + 1;
       const list = Object.entries(tally).map(([label, n]) => `"${label}" ×${n}`).join(', ');
-      if (list) XT.log(`Programın bastığı menü satırları: ${list}. "Sadece ben": hiç.`, 'info');
-      if (lock.tripped()) XT.log(`KİLİT DEVREDE: "${lock.tripped()}" satırına basılması engellendi, silme durdu.`, 'err');
+      if (list) XT.log(T`Programın bastığı menü satırları: ${list}. "Sadece ben": hiç.`, 'info');
+      if (lock.tripped()) XT.log(T`KİLİT DEVREDE: "${lock.tripped()}" satırına basılması engellendi, silme durdu.`, 'err');
       lock.off();
     }
   }
@@ -461,15 +462,15 @@
   async function work(options) {
     const { mine, others, limit, dryRun, order = 'newest', from, to, code = '' } = options;
     if (!scroller()) {
-      XT.log('Açık sohbet bulunamadı. Soldan bir sohbet aç.', 'err');
+      XT.log(T`Açık sohbet bulunamadı. Soldan bir sohbet aç.`, 'err');
       return;
     }
     if (!dryRun && mine === others) {
-      XT.log('Silerken tek taraf seçilmeli.', 'err');
+      XT.log(T`Silerken tek taraf seçilmeli.`, 'err');
       return;
     }
     if (from && to && from > to) {
-      XT.log('Başlangıç tarihi bitiş tarihinden sonra.', 'err');
+      XT.log(T`Başlangıç tarihi bitiş tarihinden sonra.`, 'err');
       return;
     }
 
@@ -477,16 +478,16 @@
     const path = location.pathname;
     const archive = order.startsWith('archive') ? options.archive : null;
     if (order.startsWith('archive') && !archive) {
-      XT.log('Önce arşiv dosyasını seç.', 'err');
+      XT.log(T`Önce arşiv dosyasını seç.`, 'err');
       return;
     }
     if (archive?.chat && archive.chat !== key) {
-      XT.log('Bu arşiv başka bir sohbetin; hiçbir şeye dokunulmadı.', 'err');
+      XT.log(T`Bu arşiv başka bir sohbetin; hiçbir şeye dokunulmadı.`, 'err');
       return;
     }
     const bookmark = order === 'resume' ? await XT.index.bookmark(key) : null;
     if (order === 'resume' && !bookmark && !code) {
-      XT.log('Bu sohbette kayıtlı bir yer yok.', 'err');
+      XT.log(T`Bu sohbette kayıtlı bir yer yok.`, 'err');
       return;
     }
     // Gidiş yönü eskiden yeniye mi?
@@ -494,11 +495,11 @@
     const spot = !archive && (!!code || order === 'resume' || order.startsWith('here'));
     const dated = !!(from || to);
     if (dated && (spot || archive)) {
-      XT.log('Tarih aralığı yalnız "Son mesajdan" ya da "İlk mesajdan" ile kullanılır. Tarihleri boşalt ya da sırayı değiştir.', 'err');
+      XT.log(T`Tarih aralığı yalnız "Son mesajdan" ya da "İlk mesajdan" ile kullanılır. Tarihleri boşalt ya da sırayı değiştir.`, 'err');
       return;
     }
     if (code && !/^[0-9a-z]{6}$/.test(code)) {
-      XT.log('Kod 6 harf/rakam olmalı (mesajın yanında ya da arşiv dosyasında yazar).', 'err');
+      XT.log(T`Kod 6 harf/rakam olmalı (mesajın yanında ya da arşiv dosyasında yazar).`, 'err');
       return;
     }
     const dates = new Map();
@@ -549,11 +550,12 @@
         if (m.gone || already.has(m.id) || (m.own && skips.has(m.id))) excluded++;
         else queue.push(m.id);
       }
-      const where = `${code ? `"${code}" kodundan` : oldestFirst ? 'en eskiden' : 'en yeniden'} ${oldestFirst ? 'yeniye' : 'eskiye'} doğru`;
-      XT.log(
-        `Arşivden ${where}: ${queue.length} mesaj${excluded ? ` (daha önce silinen ya da atlanan ${excluded} hariç)` : ''}.`,
-        queue.length ? 'info' : 'ok',
-      );
+      const total = queue.length;
+      let summary;
+      if (code) summary = oldestFirst ? T`Arşivden "${code}" kodundan yeniye doğru: ${total} mesaj.` : T`Arşivden "${code}" kodundan eskiye doğru: ${total} mesaj.`;
+      else summary = oldestFirst ? T`Arşivden en eskiden yeniye doğru: ${total} mesaj.` : T`Arşivden en yeniden eskiye doğru: ${total} mesaj.`;
+      if (excluded) summary += ` ${T`Daha önce silinen ya da atlanan ${excluded} hariç.`}`;
+      XT.log(summary, total ? 'info' : 'ok');
       // "Say" yalnız dosyaya bakar: sohbette gezinmez.
       if (dryRun || !queue.length) return { deleted: 0, skipped: 0, failed: 0 };
     } else if (spot) {
@@ -563,27 +565,27 @@
       else start = oldestFirst ? visible()[0] : visible().at(-1);
       if (XT.job.stop || location.pathname !== path) return;
       if (!start) {
-        XT.log(code ? `"${code}" kodlu mesaj bu sohbette bulunamadı; hiçbir şeye dokunulmadı.` : 'Kalınan yer bulunamadı; "Son mesajdan" seçip yeniden başlat.', 'err');
+        XT.log(code ? T`"${code}" kodlu mesaj bu sohbette bulunamadı; hiçbir şeye dokunulmadı.` : T`Kalınan yer bulunamadı; "Son mesajdan" seçip yeniden başlat.`, 'err');
         return;
       }
       const list = ordered();
       const at = list.findIndex((row) => rowId(row) === rowId(start));
       if (at < 0) {
-        XT.log('Başlangıç mesajı ekrandan kayboldu; hiçbir şeye dokunulmadı. Yeniden dene.', 'err');
+        XT.log(T`Başlangıç mesajı ekrandan kayboldu; hiçbir şeye dokunulmadı. Yeniden dene.`, 'err');
         return;
       }
       allow(oldestFirst ? list.slice(at) : list.slice(0, at + 1).reverse());
       // İleriye giderken yer imi geride kalan mesajdır: ona dokunulmaz (işin başladığı yerden eski olabilir).
       if (!code && bookmark && oldestFirst) done.add(rowId(start));
-      XT.log(`Buradan ${oldestFirst ? 'yeniye' : 'eskiye'} doğru: ${preview(start)}`, 'info');
+      XT.log(oldestFirst ? T`Buradan yeniye doğru: ${preview(start)}` : T`Buradan eskiye doğru: ${preview(start)}`, 'info');
     } else if (oldestFirst) {
-      XT.log(from ? 'Aralığın başına gidiliyor…' : 'Sohbetin ilk mesajına gidiliyor…', 'info');
+      XT.log(from ? T`Aralığın başına gidiliyor…` : T`Sohbetin ilk mesajına gidiliyor…`, 'info');
       await jump(-1, pastStart);
     } else {
       await jump(1);
       if (dated) {
         // Sondan başlarken tarihler önceden okunur: gün başlığı mesajların üstünde durur.
-        XT.log('Önce tarihler okunuyor…', 'info');
+        XT.log(T`Önce tarihler okunuyor…`, 'info');
         await jump(-1, pastStart);
         await scanDown(dates);
       }
@@ -603,7 +605,7 @@
         await sleep(200);
       }
       if (XT.job.stop || location.pathname !== path || !ready()) {
-        XT.log('Sohbetin ucuna varılamadan durdu; hiçbir şeye dokunulmadı.', 'err');
+        XT.log(T`Sohbetin ucuna varılamadan durdu; hiçbir şeye dokunulmadı.`, 'err');
         return;
       }
       allow(oldestFirst ? ordered() : ordered().reverse());
@@ -620,7 +622,7 @@
     };
     const drop = (id) => {
       done.add(id);
-      XT.log(`Sıradaki mesaja ulaşılamadı (kod ${XT.index.code(id)}); sohbette kalmamış olabilir, geçildi.`, 'err');
+      XT.log(T`Sıradaki mesaja ulaşılamadı (kod ${XT.index.code(id)}); sohbette kalmamış olabilir, geçildi.`, 'err');
     };
     let reachedEnd = false;
     const tally = { mine: 0, others: 0 };
@@ -643,7 +645,7 @@
 
     while (!XT.job.stop && count < limit && scroller()) {
       if (location.pathname !== path) {
-        XT.log('Sohbet değişti; silme durdu. Öteki sohbette hiçbir şeye dokunulmadı.', 'err');
+        XT.log(T`Sohbet değişti; silme durdu. Öteki sohbette hiçbir şeye dokunulmadı.`, 'err');
         break;
       }
       if (dated && oldestFirst) stamp(dates);
@@ -686,7 +688,7 @@
       if (!target && archive) {
         if (!next) break; // listedekilerin hepsine bakıldı
         const ahead = oldestFirst ? 1 : -1;
-        XT.status(`Arşivden: ${count} silindi, ${queue.length - head} sırada. Sıradakine gidiliyor…`);
+        XT.status(T`Arşivden: ${count} silindi, ${queue.length - head} sırada. Sıradakine gidiliyor…`);
         const found = await approach(next, rank, ahead, () => XT.job.stop || location.pathname !== path);
         rows().forEach((row) => seen.add(rowId(row)));
         if (XT.job.stop || location.pathname !== path) continue;
@@ -707,7 +709,7 @@
         } else if (miss(next) >= 3) {
           drop(next);
           if (++lost >= 3) {
-            XT.log('Arşivdeki yere gidilemiyor; yanlış mesaja dokunmamak için durdum.', 'err');
+            XT.log(T`Arşivdeki yere gidilemiyor; yanlış mesaja dokunmamak için durdum.`, 'err');
             break;
           }
         }
@@ -721,7 +723,7 @@
         // Ekran kaymış (ya da sıradaki, görünenlerin arasında olması gerekirken yok): arayıp dön.
         if (!anchored || (next && at > low && at < Math.max(...onScreen))) {
           const near = next ? (id) => id === next : (id) => rank.get(id) >= rank.size - 10;
-          const back = await seek(near, path, oldestFirst ? -1 : 1, 'Ekran başka yere kaydı; kaldığım yere dönüyorum…');
+          const back = await seek(near, path, oldestFirst ? -1 : 1, T`Ekran başka yere kaydı; kaldığım yere dönüyorum…`);
           if (XT.job.stop || location.pathname !== path) continue;
           if (back) {
             unpin(scroller(), -1);
@@ -730,7 +732,7 @@
           } else if (next) {
             if (miss(next) >= 3) drop(next);
           } else {
-            XT.log('Kaldığım yeri bulamadım; yanlış mesaja dokunmamak için durdum.', 'err');
+            XT.log(T`Kaldığım yeri bulamadım; yanlış mesaja dokunmamak için durdum.`, 'err');
             break;
           }
           continue;
@@ -738,7 +740,7 @@
         // Sıradaki ekranın gerisinde kaldıysa geri, değilse gidiş yönünde kaydırılır.
         const moved = await scrollStep(next && at < low ? -ahead : ahead);
         rows().forEach((row) => seen.add(rowId(row)));
-        XT.status(`Kaydırılıyor… ${seen.size} mesaj görüldü, ${count} ${dryRun ? 'bulundu' : 'silindi'}`);
+        XT.status(dryRun ? T`Kaydırılıyor… ${seen.size} mesaj görüldü, ${count} bulundu` : T`Kaydırılıyor… ${seen.size} mesaj görüldü, ${count} silindi`);
         const view = rows().map(rowId).sort().join();
         stall = recent.includes(view) ? stall + 1 : 0;
         recent.push(view);
@@ -761,14 +763,14 @@
         done.add(id);
         continue;
       }
-      const what = `${own ? 'sen' : 'karşı'}${dates.has(id) ? ' ' + dates.get(id) : ''}: ${preview(target)}`;
+      const what = `${own ? T`sen` : T`karşı`}${dates.has(id) ? ' ' + dates.get(id) : ''}: ${preview(target)}`;
       done.add(id);
 
       if (dryRun) {
         count++;
         tally[own ? 'mine' : 'others']++;
-        if (count <= 5) XT.log(`Bulundu — ${what}`, 'info');
-        else if (count % 50 === 0) XT.log(`${count} mesaj sayıldı… (${what})`, 'info');
+        if (count <= 5) XT.log(T`Bulundu — ${what}`, 'info');
+        else if (count % 50 === 0) XT.log(T`${count} mesaj sayıldı… (${what})`, 'info');
         continue;
       }
 
@@ -784,20 +786,20 @@
           await sleep(1000);
           continue;
         }
-        error = 'ekran sürekli kayıyor';
+        error = T`ekran sürekli kayıyor`;
       }
       // Silme isteği gitmeyen atlamada uzun bekleme gerekmez.
       if (error?.skip) {
         skipped++;
         skipStreak++;
-        XT.log(`Atlandı (${error.reason}) — ${what}`, 'err');
+        XT.log(T`Atlandı (${error.reason}) — ${what}`, 'err');
         if (error.lasting) {
           skips.add(id);
           await XT.index.skip(key, skips);
         }
         await keepPlace([id, ...olderIds]);
         if (skipStreak >= 100) {
-          XT.log('Art arda 100 mesajda "herkes" yoktu. Yeniden "Sil"e basarsan bunlar denenmeden geçilir.', 'err');
+          XT.log(T`Art arda 100 mesajda "herkes" yoktu. Yeniden "Sil"e basarsan bunlar denenmeden geçilir.`, 'err');
           break;
         }
         await sleep(300 + Math.random() * 300);
@@ -807,29 +809,29 @@
       // X isteği reddettiyse (429), ekrandan kaybolmuş olsa bile silinmemiştir.
       if (refused && !error?.fatal) {
         done.delete(id);
-        XT.log(`Silinmedi (X'in sınırı) — ${what}`, 'err');
+        XT.log(T`Silinmedi (X'in sınırı) — ${what}`, 'err');
         if (await pace.untilReset(until, true)) continue;
-        XT.log('X yenilendikten sonra da reddediyor. Duruldu; daha sonra yeniden dene.', 'err');
+        XT.log(T`X yenilendikten sonra da reddediyor. Duruldu; daha sonra yeniden dene.`, 'err');
         break;
       }
       if (warning && error && !error.fatal) {
         done.delete(id);
-        if (await pace.blocked(`X uyardı: “${warning}”.`)) continue;
-        XT.log('X üç moladan sonra da izin vermiyor. Duruldu; daha sonra yeniden dene.', 'err');
+        if (await pace.blocked(T`X uyardı: “${warning}”.`)) continue;
+        XT.log(T`X üç moladan sonra da izin vermiyor. Duruldu; daha sonra yeniden dene.`, 'err');
         break;
       }
       if (error && error.fatal) {
         failed++;
-        XT.log(`DURDU: ${error.reason}. Başka mesaja dokunulmadı. "İncele" raporunu gönder. — ${what}`, 'err');
+        XT.log(T`DURDU: ${error.reason}. Başka mesaja dokunulmadı. "İncele" raporunu gönder. — ${what}`, 'err');
         break;
       }
       if (error) {
         failed++;
         streak++;
         retry.push(id);
-        XT.log(`Silinemedi (${error}) — ${what}`, 'err');
+        XT.log(T`Silinemedi (${error}) — ${what}`, 'err');
         if (streak >= 3) {
-          if (options.every && (await pace.blocked('Art arda 3 hata.'))) {
+          if (options.every && (await pace.blocked(T`Art arda 3 hata.`))) {
             retry.forEach((x) => done.delete(x));
             head = 0;
             failed -= retry.length;
@@ -837,7 +839,7 @@
             streak = 0;
             continue;
           }
-          XT.log('Art arda 3 hata. Duruldu: "İncele" raporu gönder ya da 15 dakika bekle.', 'err');
+          XT.log(T`Art arda 3 hata. Duruldu: "İncele" raporu gönder ya da 15 dakika bekle.`, 'err');
           break;
         }
       } else {
@@ -849,26 +851,26 @@
         (data.chat[path] = data.chat[path] || []).push(id);
         XT.store.write(data);
         await XT.index.addGone(key, id); // arşivde "Bu mesaj silindi" diye işaretlenir
-        XT.log(`${own ? 'Herkesten silindi' : 'Senden silindi'} — ${what}`, 'ok');
+        XT.log(own ? T`Herkesten silindi — ${what}` : T`Senden silindi — ${what}`, 'ok');
         await keepPlace(olderIds);
         if (exhausted) {
           if (count < limit) await pace.untilReset(until);
         } else if (!warning) await pace.success(count < limit);
-        else if (!(await pace.blocked(`X uyardı: “${warning}”. Sonra sayfayı yenileyip son silineni kontrol et.`))) break;
+        else if (!(await pace.blocked(T`X uyardı: “${warning}”. Sonra sayfayı yenileyip son silineni kontrol et.`))) break;
       }
     }
     pace?.off();
 
-    if (dated && !dates.size) XT.log('Gün başlıkları okunamadı, hiçbir şeye dokunulmadı. "İncele" raporu gönder.', 'err');
-    else if (unknown.size) XT.log(`${unknown.size} mesajın tarihi okunamadı, onlara dokunulmadı.`, 'err');
-    if (reachedEnd) XT.log(`${oldestFirst ? 'Sohbetin sonuna' : 'Sohbetin başına'} ulaşıldı.`, 'info');
+    if (dated && !dates.size) XT.log(T`Gün başlıkları okunamadı, hiçbir şeye dokunulmadı. "İncele" raporu gönder.`, 'err');
+    else if (unknown.size) XT.log(T`${unknown.size} mesajın tarihi okunamadı, onlara dokunulmadı.`, 'err');
+    if (reachedEnd) XT.log(oldestFirst ? T`Sohbetin sonuna ulaşıldı.` : T`Sohbetin başına ulaşıldı.`, 'info');
     // Eskiye giderken başa varıldıysa kalan yer yoktur.
     if (reachedEnd && !oldestFirst && !dryRun && !dated) await XT.index.setBookmark(key, null);
-    if (absent) XT.log(`Arşivde olup sohbette bulunmayan: ${absent} (daha önce silinmiş olabilir); geçildi.`, 'info');
-    if (passed.size) XT.log(`Daha önce denenmiş ${passed.size} mesajda "herkes" yoktu; yeniden açılmadan geçildi.`, 'info');
-    XT.log(`Görülen toplam mesaj (iki taraf): ${seen.size}.`, 'info');
-    if (dryRun) XT.log(`Sayım bitti: ${tally.mine} senin, ${tally.others} karşı tarafın mesajı.`, 'ok');
-    else XT.log(`Bitti: ${count} ${mine ? 'herkesten' : 'yalnız senden'} silindi, ${skipped} atlandı, ${failed} silinemedi.`, failed || skipped ? 'err' : 'ok');
+    if (absent) XT.log(T`Arşivde olup sohbette bulunmayan: ${absent} (daha önce silinmiş olabilir); geçildi.`, 'info');
+    if (passed.size) XT.log(T`Daha önce denenmiş ${passed.size} mesajda "herkes" yoktu; yeniden açılmadan geçildi.`, 'info');
+    XT.log(T`Görülen toplam mesaj (iki taraf): ${seen.size}.`, 'info');
+    if (dryRun) XT.log(T`Sayım bitti: ${tally.mine} senin, ${tally.others} karşı tarafın mesajı.`, 'ok');
+    else XT.log(mine ? T`Bitti: ${count} herkesten silindi, ${skipped} atlandı, ${failed} silinemedi.` : T`Bitti: ${count} yalnız senden silindi, ${skipped} atlandı, ${failed} silinemedi.`, failed || skipped ? 'err' : 'ok');
     return { deleted: dryRun ? 0 : count, skipped, failed };
   }
 
@@ -876,7 +878,7 @@
   async function verify() {
     const want = new Set(XT.store.read().chat[location.pathname] || []);
     if (!scroller() || !want.size) {
-      XT.log('Bu sohbet için silme kaydı yok (ya da sohbet açık değil).', 'info');
+      XT.log(T`Bu sohbet için silme kaydı yok (ya da sohbet açık değil).`, 'info');
       return;
     }
     await jump(1);
@@ -891,7 +893,7 @@
       more = await scrollStep(-1);
     }
     XT.log(
-      `${XT.job.stop ? 'Doğrulama yarıda kesildi' : 'Doğrulama'}: ${seen.size} mesaj tarandı, silinen ${want.size} mesajdan ${back.size} tanesi hâlâ görünüyor.`,
+      T`${XT.job.stop ? T`Doğrulama yarıda kesildi` : T`Doğrulama`}: ${seen.size} mesaj tarandı, silinen ${want.size} mesajdan ${back.size} tanesi hâlâ görünüyor.`,
       back.size ? 'err' : 'ok',
     );
   }

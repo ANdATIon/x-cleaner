@@ -3,7 +3,7 @@
   'use strict';
   const XT = (window.XT = window.XT || {});
   XT.HOST_ID = 'xt-temizleyici-host';
-  XT.VERSION = '0.16.0';
+  XT.VERSION = '0.17.0';
 
   // X'in Türkçe ve İngilizce arayüz metinleri.
   XT.L = {
