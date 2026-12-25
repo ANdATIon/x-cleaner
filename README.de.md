@@ -127,3 +127,7 @@ Dann `http://localhost:8765/test/safety.html` öffnen.
 ## Wenn etwas nicht klappt
 
 **Erweitert → Prüfbericht (löscht nichts)** erstellt einen Bericht ohne Nachrichtentext, Benutzernamen oder IDs. Hänge ihn an ein Issue an. Den X-Tab im Vordergrund lassen und das Fenster nicht ganz verdecken.
+
+## Lizenz
+
+Copyright © 2026 ANdATIon. [GNU AGPL-3.0](LICENSE): Nutzen, ändern und weitergeben ist erlaubt; wer weitergibt oder als Netzdienst anbietet, muss den Quellcode unter derselben Lizenz offenlegen.

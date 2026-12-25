@@ -159,3 +159,7 @@ Eklenti bunun için yalnız silme isteklerinin yanıt başlıklarına bakar; ist
 **Gelişmiş → İncele (silmez)** → çıkan raporu bir GitHub issue'suna ekle. Mesaj metni, kullanıcı adı ve kimlik numarası konmaz.
 
 Çalışırken X sekmesini önde tut ve pencereyi başka pencereyle tamamen kapatma: çizilmeyen sayfada tarama bekler.
+
+## Lisans
+
+Telif © 2026 ANdATIon. [GNU AGPL-3.0](LICENSE): kullanabilir, değiştirebilir ve dağıtabilirsin; dağıtır ya da ağ üzerinden hizmet olarak sunarsan kaynak kodunu aynı lisansla açman gerekir.

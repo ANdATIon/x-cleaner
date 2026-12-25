@@ -127,3 +127,7 @@ Abre `http://localhost:8765/test/safety.html`.
 ## Si algo falla
 
 **Avanzado → Inspeccionar (no borra)** genera un informe sin texto de mensajes, usuarios ni identificadores. Adjúntalo a un issue. Mantén la pestaña de X delante y no tapes por completo la ventana.
+
+## Licencia
+
+Copyright © 2026 ANdATIon. [GNU AGPL-3.0](LICENSE): puedes usarlo, modificarlo y distribuirlo; si lo distribuyes u ofreces como servicio en red, debes publicar el código con la misma licencia.

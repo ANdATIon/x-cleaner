@@ -137,3 +137,7 @@ Then open `http://localhost:8765/test/safety.html`.
 ## If something fails
 
 **Advanced → Inspect (deletes nothing)** produces a report without message text, usernames or ID numbers. Attach it to an issue. Keep the X tab in front and do not fully cover the window while it works.
+
+## License
+
+Copyright © 2026 ANdATIon. [GNU AGPL-3.0](LICENSE): you may use, change and share it; if you distribute it or offer it as a network service, you must publish the source under the same license.

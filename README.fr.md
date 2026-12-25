@@ -127,3 +127,7 @@ Ouvrez `http://localhost:8765/test/safety.html`.
 ## En cas de problème
 
 **Avancé → Inspecter (ne supprime rien)** produit un rapport sans texte de message, nom d'utilisateur ni identifiant. Joignez-le à un ticket (issue). Gardez l'onglet X au premier plan et ne recouvrez pas entièrement la fenêtre.
+
+## Licence
+
+Copyright © 2026 ANdATIon. [GNU AGPL-3.0](LICENSE) : vous pouvez l’utiliser, le modifier et le distribuer ; si vous le distribuez ou l’offrez en service réseau, vous devez publier le code sous la même licence.
