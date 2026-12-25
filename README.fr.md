@@ -1,6 +1,6 @@
-# X Temizleyici (Nettoyeur pour X)
+# X Cleaner (Nettoyeur pour X)
 
-[English](README.md) · [Türkçe](NASIL-KULLANILIR.md) · [Deutsch](README.de.md) · [Español](README.es.md) · **Français**
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · **Français**
 
 Extension de navigateur (Manifest V3, conçue pour Brave) qui ajoute un petit panneau en haut à droite de X. Elle archive la conversation ouverte, marque les messages archivés et supprime vos messages et publications. Elle n'envoie aucune donnée ; elle appuie à votre place sur les boutons à l'écran.
 
@@ -18,7 +18,7 @@ Extension de navigateur (Manifest V3, conçue pour Brave) qui ajoute un petit pa
 
 1. Saisissez `brave://extensions` dans la barre d'adresse.
 2. Activez le **Mode développeur** (en haut à droite).
-3. **Charger l'extension non empaquetée** → dossier `x-temizleyici`.
+3. **Charger l'extension non empaquetée** → dossier `x-cleaner`.
 4. Dans **Détails**, activez **Autoriser en navigation privée** si besoin.
 5. Ouvrez x.com (ou F5). Le panneau apparaît en haut à droite.
 
@@ -28,7 +28,7 @@ Après une mise à jour : **↻** dans `brave://extensions`, puis **F5** sur l'o
 
 Ouvrez une conversation → **Archiver** → au choix :
 
-- **Ajouter les nouveaux à l’archive** : choisissez l'ancien fichier `X-Arsiv_…html`. La lecture part du bas, s'arrête après 30 messages déjà archivés et télécharge un **nouveau fichier**. L'ancien est conservé.
+- **Ajouter les nouveaux à l’archive** : choisissez l'ancien fichier `X-Archive_…html`. La lecture part du bas, s'arrête après 30 messages déjà archivés et télécharge un **nouveau fichier**. L'ancien est conservé.
 - **Tout réarchiver** : lit toute la conversation.
 
 Le fichier s'ouvre comme une conversation. **Il contient vos messages privés sans chiffrement.** Les vidéos et messages vocaux ne sont pas enregistrés.
@@ -122,7 +122,7 @@ Ils utilisent une conversation simulée et ne contactent jamais X :
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Ouvrez `http://localhost:8765/test/guvenlik.html`.
+Ouvrez `http://localhost:8765/test/safety.html`.
 
 ## En cas de problème
 

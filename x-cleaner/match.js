@@ -73,7 +73,7 @@
   const live = (m) => ({ id: m.id, own: m.own, time: m.time, body: m.body, attachments: m.images.length + m.media.length });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-  // Hem arşiv (X-Arsiv) hem kayıtlı sonuç (X-Dogrulama) dosyasını okur.
+  // Hem arşiv (X-Archive) hem kayıtlı sonuç (X-Verification) dosyasını okur.
   function parseArchive(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const list = [...doc.querySelectorAll('main .msg')].map((el) => {
@@ -89,7 +89,7 @@
         gone: !!el.querySelector('.gone'),
       };
     });
-    if (!list.length) throw new Error(T`Bu dosyada mesaj yok. "X-Arsiv_…" ya da "X-Dogrulama_…" dosyasını seç.`);
+    if (!list.length) throw new Error(T`Bu dosyada mesaj yok. "X-Archive_…" ya da "X-Verification_…" dosyasını seç.`);
     return {
       title: doc.querySelector('h1')?.textContent || '',
       summary: doc.querySelector('.summary')?.textContent || '',
@@ -167,7 +167,7 @@ ${rows.join('\n')}
     );
     const link = view.host.ownerDocument.createElement('a'); // ayrı penceredeyse indirme orada başlar
     link.href = url;
-    link.download = `X-Dogrulama_${safe}_${stamp}.html`;
+    link.download = `X-Verification_${safe}_${stamp}.html`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
@@ -421,7 +421,7 @@ ${rows.join('\n')}
         const pick = h('label', 'file', T`Arşiv ya da sonuç dosyası seç`);
         pick.append(input);
         const fresh = h('button', '', T`Dosyasız başla (listeyi kendisi çıkarır)`);
-        view.say(`${T`X-Arsiv dosyasıyla eşleştir, kayıtlı X-Dogrulama sonucunu aç ya da dosyasız başla. Hiçbir mesaj silinmez.`} `);
+        view.say(`${T`X-Archive dosyasıyla eşleştir, kayıtlı X-Verification sonucunu aç ya da dosyasız başla. Hiçbir mesaj silinmez.`} `);
         banner.append(pick, ' ', fresh);
         const done = (value) => {
           pick.remove();

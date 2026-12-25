@@ -1,4 +1,4 @@
-# X Temizleyici
+# X Cleaner
 
 [English](README.md) · **Türkçe** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -17,13 +17,13 @@ Brave'de X sayfasının sağ üstüne küçük bir panel ekler. Açık sohbeti a
 
 1. Adres çubuğuna `brave://extensions` yaz.
 2. Sağ üstten **Geliştirici modu**nu aç.
-3. **Paketlenmemiş öğe yükle** → bu klasörün içindeki `x-temizleyici` klasörünü seç.
+3. **Paketlenmemiş öğe yükle** → bu klasörün içindeki `x-cleaner` klasörünü seç.
 4. Eklentide **Ayrıntılar** → **Gizli pencerede izin ver**'i aç.
 5. Gizli pencerede x.com'u aç (açıksa F5). Panel sağ üstte görünür.
 
 ## Eklentiyi güncelledikten sonra
 
-`brave://extensions` → X Temizleyici'de **↻** (yeniden yükle) → X sekmesine dön → **F5**. Panel başlığında sürüm numarası (0.17.0) görünür.
+`brave://extensions` → X Cleaner'de **↻** (yeniden yükle) → X sekmesine dön → **F5**. Panel başlığında sürüm numarası (0.17.0) görünür.
 
 Silme işi sürerken güncelleme yapma ve sayfayı yenileme; iş biter ya da durdurursan güncelle.
 
@@ -31,7 +31,7 @@ Silme işi sürerken güncelleme yapma ve sayfayı yenileme; iş biter ya da dur
 
 Sohbeti aç → **Arşivle** → ikisinden birini seç:
 
-- **Eski arşive yalnız yenileri ekle:** eski `X-Arsiv_…html` dosyasını seçersin. Eklenti aşağıdan yukarı okur, arşivde olan 30 mesajı art arda görünce durur ve **yeni bir dosya** indirir (eski mesajlar + yeniler). Eski dosya olduğu gibi durur.
+- **Eski arşive yalnız yenileri ekle:** eski `X-Archive_…html` dosyasını seçersin. Eklenti aşağıdan yukarı okur, arşivde olan 30 mesajı art arda görünce durur ve **yeni bir dosya** indirir (eski mesajlar + yeniler). Eski dosya olduğu gibi durur.
 - **Baştan hepsini arşivle:** sohbetin tamamını okur.
 
 Eski arşivinde mesaj kimliği yoksa (eski sürümle indirildiyse) program söyler; bir kez baştan arşivle.
@@ -92,7 +92,7 @@ X'te bir mesaja doğrudan atlanamıyor; sohbet kaydırdıkça yükleniyor. Progr
 Program mesajları sohbette arayıp bulmaz; neyi sileceğini arşiv dosyandan bilir.
 
 1. **Mesajları sil** → sıradan **Arşivden: koddan eskiye (yukarı)** ya da **koddan yeniye (aşağı)** seç.
-2. **Arşiv dosyasını seç** → `X-Arsiv_…html`.
+2. **Arşiv dosyasını seç** → `X-Archive_…html`.
 3. Kutuya başlangıç kodunu yaz (boşsa en yeniden eskiye / en eskiden yeniye).
 4. "En fazla"ya sayıyı yaz (ör. 1000). **Say** dosyadan kaç mesaj olduğunu gösterir, sohbete dokunmaz.
 5. **Sil**'e iki kez bas.
@@ -119,7 +119,7 @@ Ne yapar:
 - Onay yazısı nereden başlayacağını da söyler (`Emin misin? 1 adet silinecek · son mesajdan geriye`). Okumadan ikinci kez basma.
 - Ulaşamadığı mesajı geçerse kayda kodunu yazar.
 
-Bu kurallar `test\guvenlik.html` ile yapay sohbette sınanır; gerçek X'e gidilmez.
+Bu kurallar `test\safety.html` ile yapay sohbette sınanır; gerçek X'e gidilmez.
 
 
 ### Tarih aralığı

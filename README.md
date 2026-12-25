@@ -1,10 +1,20 @@
-# X Temizleyici (X Cleaner)
+# X Cleaner – bulk delete X (Twitter) DMs, tweets and reposts
 
-**English** · [Türkçe](NASIL-KULLANILIR.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md)
+**English** · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-A browser extension (Manifest V3, made for Brave) that adds a small panel to the top right of X. It archives the open chat, marks archived messages, and deletes your messages and posts. It sends no data anywhere; it presses the on-screen buttons for you.
+**X Cleaner** is a free browser extension (Manifest V3, made for Brave) to **mass delete direct messages on X / Twitter**, delete your **old tweets** and undo reposts, and **back up (archive) your DMs** first. No API key, no server, no data sent anywhere: it presses the on-screen buttons for you.
 
-> Choose the panel language (TR, EN, DE, ES, FR) in the menu next to its title; the page reloads. The names below are the English ones. The X interface itself must be set to **English or Turkish**.
+## Features
+
+- Bulk delete X / Twitter DMs **for everyone** (your own messages)
+- Delete tweets and replies, including old ones found through search; undo reposts
+- Export a chat to a single HTML file (DM backup)
+- Delete by date range, from a message code, or from an archive file
+- Rehearsal mode, safety lock against **Just me**, double verification
+- Handles X rate limits with random delays and breaks
+- Interface in English, Turkish, German, Spanish and French
+
+> Choose the panel language in the menu next to its title. The X interface itself must be set to **English or Turkish**.
 
 ## Read this first
 
@@ -18,7 +28,7 @@ A browser extension (Manifest V3, made for Brave) that adds a small panel to the
 
 1. Type `brave://extensions` in the address bar.
 2. Turn on **Developer mode** (top right).
-3. **Load unpacked** → choose the `x-temizleyici` folder.
+3. **Load unpacked** → choose the `x-cleaner` folder.
 4. In the extension's **Details**, turn on **Allow in private windows** if you use one.
 5. Open x.com (press F5 if it was already open). The panel appears at the top right.
 
@@ -28,7 +38,7 @@ After updating: press **↻** on the extension in `brave://extensions`, then **F
 
 Open a chat → **Archive** → choose one:
 
-- **Add only new ones to old archive**: pick the old `X-Arsiv_…html` file. It reads from the bottom up, stops after 30 messages that are already archived, and downloads a **new file**. The old file stays.
+- **Add only new ones to old archive**: pick the old `X-Archive_…html` file. It reads from the bottom up, stops after 30 messages that are already archived, and downloads a **new file**. The old file stays.
 - **Archive everything**: reads the whole chat.
 
 The file opens as a chat view when double-clicked. **It contains your private messages unencrypted.** Videos and voice messages are not saved. Check important images by eye.
@@ -122,7 +132,7 @@ The tests run against a synthetic chat and never contact X:
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8765/test/guvenlik.html`.
+Then open `http://localhost:8765/test/safety.html`.
 
 ## If something fails
 

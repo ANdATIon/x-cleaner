@@ -5,10 +5,10 @@
 <!--
   Yalnız ikili doğrulama EKRANININ büyük sohbetteki hızını ve sorun yakalamasını ölçer.
   X'i taklit etmez: export.js'in yerine uydurma mesaj veren üç küçük fonksiyon koyar.
-  yuk.html?n=11000  →  konsolda: await yukTesti()
+  load.html?n=11000  →  konsolda: await yukTesti()
 -->
-<script src="/x-temizleyici/i18n.js"></script>
-<script src="/x-temizleyici/match.js"></script>
+<script src="/x-cleaner/i18n.js"></script>
+<script src="/x-cleaner/match.js"></script>
 <script>
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const N = Number(new URLSearchParams(location.search).get('n')) || 11000;
@@ -42,7 +42,7 @@
     const body = list
       .map((m) => `<div class="msg ${m.own ? 'own' : 'other'}" data-id="${m.id}"><div class="bubble">${m.body}</div><div class="meta">x · ${m.time}</div></div>`)
       .join('');
-    return new File([`<!doctype html><h1>Yük testi</h1><main>${body}</main>`], 'X-Arsiv_yuk.html');
+    return new File([`<!doctype html><h1>Yük testi</h1><main>${body}</main>`], 'X-Archive_load.html');
   }
 
   // Ekranı açar, dosyayı seçtirir; limit saniye içindeki en uzun takılmayı ölçer.

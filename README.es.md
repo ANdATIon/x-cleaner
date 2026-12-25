@@ -1,6 +1,6 @@
-# X Temizleyici (Limpiador de X)
+# X Cleaner (Limpiador de X)
 
-[English](README.md) · [Türkçe](NASIL-KULLANILIR.md) · [Deutsch](README.de.md) · **Español** · [Français](README.fr.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · **Español** · [Français](README.fr.md)
 
 Extensión de navegador (Manifest V3, pensada para Brave) que añade un pequeño panel arriba a la derecha en X. Archiva el chat abierto, marca los mensajes archivados y borra tus mensajes y publicaciones. No envía datos a ningún sitio; pulsa por ti los botones de la pantalla.
 
@@ -18,7 +18,7 @@ Extensión de navegador (Manifest V3, pensada para Brave) que añade un pequeño
 
 1. Escribe `brave://extensions` en la barra de direcciones.
 2. Activa el **Modo de desarrollador** (arriba a la derecha).
-3. **Cargar descomprimida** → elige la carpeta `x-temizleyici`.
+3. **Cargar descomprimida** → elige la carpeta `x-cleaner`.
 4. En **Detalles**, activa **Permitir en ventanas privadas** si las usas.
 5. Abre x.com (o pulsa F5). El panel aparece arriba a la derecha.
 
@@ -28,7 +28,7 @@ Tras actualizar: pulsa **↻** en `brave://extensions` y **F5** en la pestaña d
 
 Abre un chat → **Archivar** → elige:
 
-- **Añadir solo lo nuevo al archivo**: elige el archivo antiguo `X-Arsiv_…html`. Lee de abajo arriba, se detiene tras 30 mensajes ya archivados y descarga un **archivo nuevo**. El antiguo se conserva.
+- **Añadir solo lo nuevo al archivo**: elige el archivo antiguo `X-Archive_…html`. Lee de abajo arriba, se detiene tras 30 mensajes ya archivados y descarga un **archivo nuevo**. El antiguo se conserva.
 - **Archivar todo de nuevo**: lee el chat entero.
 
 El archivo se abre como una vista de chat. **Contiene tus mensajes privados sin cifrar.** No se guardan vídeos ni mensajes de voz.
@@ -122,7 +122,7 @@ Usan un chat simulado y nunca contactan con X:
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Abre `http://localhost:8765/test/guvenlik.html`.
+Abre `http://localhost:8765/test/safety.html`.
 
 ## Si algo falla
 

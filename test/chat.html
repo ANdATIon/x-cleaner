@@ -149,7 +149,7 @@
   // X gibi: tıklamalar belge düzeyinde işlenir.
   document.addEventListener('click', (event) => {
     const el = event.target.closest('[data-act]');
-    if (!el || event.composedPath().some((n) => n.id === 'xt-temizleyici-host')) return;
+    if (!el || event.composedPath().some((n) => n.id === 'xt-cleaner-host')) return;
     const act = el.dataset.act;
     const id = el.closest('[data-for]')?.dataset.for || el.closest('[data-dm-item-key]')?.dataset.dmItemKey;
     if (act === 'menu') {
@@ -194,19 +194,19 @@
   URL.revokeObjectURL = () => {};
   HTMLAnchorElement.prototype.click = function () {};
 </script>
-<script src="/x-temizleyici/core.js"></script>
-<script src="/x-temizleyici/i18n.js"></script>
-<script src="/x-temizleyici/lock.js"></script>
-<script src="/x-temizleyici/pace.js"></script>
-<script src="/x-temizleyici/limit.js"></script>
-<script src="/x-temizleyici/index.js"></script>
-<script src="/x-temizleyici/tweets.js"></script>
-<script src="/x-temizleyici/dates.js"></script>
-<script src="/x-temizleyici/chat.js"></script>
-<script src="/x-temizleyici/export.js"></script>
-<script src="/x-temizleyici/match.js"></script>
-<script src="/x-temizleyici/probe.js"></script>
-<script src="/x-temizleyici/marks.js"></script>
-<script src="/x-temizleyici/panel.js"></script>
+<script src="/x-cleaner/core.js"></script>
+<script src="/x-cleaner/i18n.js"></script>
+<script src="/x-cleaner/lock.js"></script>
+<script src="/x-cleaner/pace.js"></script>
+<script src="/x-cleaner/limit.js"></script>
+<script src="/x-cleaner/index.js"></script>
+<script src="/x-cleaner/tweets.js"></script>
+<script src="/x-cleaner/dates.js"></script>
+<script src="/x-cleaner/chat.js"></script>
+<script src="/x-cleaner/export.js"></script>
+<script src="/x-cleaner/match.js"></script>
+<script src="/x-cleaner/probe.js"></script>
+<script src="/x-cleaner/marks.js"></script>
+<script src="/x-cleaner/panel.js"></script>
 </body>
 </html>

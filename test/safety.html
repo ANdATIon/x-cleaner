@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<!-- Her senaryo yapay sohbeti (sohbet.html) sıfırdan açar. Gerçek X'e hiç gidilmez.
+<!-- Her senaryo yapay sohbeti (chat.html) sıfırdan açar. Gerçek X'e hiç gidilmez.
      ?yalniz=metin,metin : yalnız adında bunlardan biri geçen senaryolar. -->
 <pre id="out"></pre>
 <iframe id="f"></iframe>
@@ -28,12 +28,12 @@ async function open(query = '') {
   sessionStorage.clear();
   await new Promise((r) => {
     frame.onload = r;
-    frame.src = `sohbet.html?${query}&n=${Math.random()}`;
+    frame.src = `chat.html?${query}&n=${Math.random()}`;
   });
   await sleep(300);
   const w = frame.contentWindow;
   sessionStorage.setItem('xt-trial', w.XT.VERSION); // prova yapılmış sayılır
-  w.$panel = w.document.getElementById('xt-temizleyici-host').shadowRoot;
+  w.$panel = w.document.getElementById('xt-cleaner-host').shadowRoot;
   w.$scroller = w.document.getElementById('scroller');
   w.$log = () => w.$panel.getElementById('log').textContent;
   return w;
@@ -403,7 +403,7 @@ test('arşivden: yanlış kod ve başka sohbetin arşivi hiçbir şey silmiyor',
 // Gerçek akış: arşivle → dosyayı seç → koddan sil → işaretli dosya iner → ikili doğrulama.
 const choose = (w, input, html) => {
   const data = new w.DataTransfer();
-  data.items.add(new w.File([html], 'X-Arsiv_deneme.html', { type: 'text/html' }));
+  data.items.add(new w.File([html], 'X-Archive_deneme.html', { type: 'text/html' }));
   input.files = data.files;
   input.dispatchEvent(new w.Event('change'));
 };
@@ -500,7 +500,7 @@ for (let round = 1; round <= 8; round++) {
 (async () => {
   // Eski sürüm önbellekten gelmesin.
   const files = ['core', 'i18n', 'lock', 'pace', 'limit', 'index', 'tweets', 'dates', 'chat', 'export', 'match', 'probe', 'marks', 'panel'];
-  await Promise.all(files.map((f) => fetch(`/x-temizleyici/${f}.js`, { cache: 'reload' })));
+  await Promise.all(files.map((f) => fetch(`/x-cleaner/${f}.js`, { cache: 'reload' })));
   for (const [name, fn] of tests) {
     if (only && !only.split(',').some((part) => name.includes(part))) continue;
     const started = performance.now();

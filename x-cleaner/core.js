@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const XT = (window.XT = window.XT || {});
-  XT.HOST_ID = 'xt-temizleyici-host';
+  XT.HOST_ID = 'xt-cleaner-host';
   XT.VERSION = '0.17.0';
 
   // X'in Türkçe ve İngilizce arayüz metinleri.
@@ -134,7 +134,7 @@
   };
 
   XT.job = { running: false, stop: false };
-  XT.log = (text, kind, href) => console.log('[X Temizleyici]', text, href || '');
+  XT.log = (text, kind, href) => console.log('[X Cleaner]', text, href || '');
   XT.status = () => {};
 
   XT.u = { sleep, $, $$, shown, norm, hasLabel, waitFor, hover, press, openMenus, openDialogs, menuItems, openMenu, dismiss, remember };

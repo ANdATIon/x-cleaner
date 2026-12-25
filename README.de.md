@@ -1,6 +1,6 @@
-# X Temizleyici (X-Aufräumer)
+# X Cleaner (X-Aufräumer)
 
-[English](README.md) · [Türkçe](NASIL-KULLANILIR.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md)
+[English](README.md) · [Türkçe](README.tr.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md)
 
 Eine Browser-Erweiterung (Manifest V3, für Brave gemacht), die rechts oben auf X ein kleines Panel einblendet. Sie archiviert den geöffneten Chat, markiert archivierte Nachrichten und löscht deine Nachrichten und Beiträge. Sie sendet keine Daten; sie drückt für dich die Schaltflächen auf dem Bildschirm.
 
@@ -18,7 +18,7 @@ Eine Browser-Erweiterung (Manifest V3, für Brave gemacht), die rechts oben auf 
 
 1. `brave://extensions` in die Adresszeile eingeben.
 2. Rechts oben den **Entwicklermodus** einschalten.
-3. **Entpackte Erweiterung laden** → den Ordner `x-temizleyici` wählen.
+3. **Entpackte Erweiterung laden** → den Ordner `x-cleaner` wählen.
 4. Unter **Details** bei Bedarf **In privaten Fenstern zulassen** einschalten.
 5. x.com öffnen (oder F5 drücken). Das Panel erscheint rechts oben.
 
@@ -28,7 +28,7 @@ Nach einem Update: in `brave://extensions` auf **↻** drücken, dann **F5** im 
 
 Chat öffnen → **Archivieren** → eines wählen:
 
-- **Nur Neues zum alten Archiv hinzufügen**: alte Datei `X-Arsiv_…html` wählen. Es wird von unten nach oben gelesen, nach 30 bereits archivierten Nachrichten gestoppt und eine **neue Datei** heruntergeladen. Die alte bleibt.
+- **Nur Neues zum alten Archiv hinzufügen**: alte Datei `X-Archive_…html` wählen. Es wird von unten nach oben gelesen, nach 30 bereits archivierten Nachrichten gestoppt und eine **neue Datei** heruntergeladen. Die alte bleibt.
 - **Alles neu archivieren**: liest den ganzen Chat.
 
 Die Datei öffnet sich per Doppelklick als Chatansicht. **Sie enthält deine privaten Nachrichten unverschlüsselt.** Videos und Sprachnachrichten werden nicht gespeichert.
@@ -122,7 +122,7 @@ Die Tests laufen mit einem künstlichen Chat und kontaktieren X nie:
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Dann `http://localhost:8765/test/guvenlik.html` öffnen.
+Dann `http://localhost:8765/test/safety.html` öffnen.
 
 ## Wenn etwas nicht klappt
 

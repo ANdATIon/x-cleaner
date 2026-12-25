@@ -1,9 +1,9 @@
-// Çeviri denetimi: node test/dil.js
+// Çeviri denetimi: node test/i18n-check.js
 // Koddaki her T`…` yazısının tabloda karşılığı olmalı; her dilde aynı yer tutucular bulunmalı.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const dir = path.join(__dirname, '..', 'x-temizleyici');
+const dir = path.join(__dirname, '..', 'x-cleaner');
 
 const sandbox = { window: {}, localStorage: { getItem: () => null }, navigator: { languages: ['tr'] } };
 vm.runInNewContext(fs.readFileSync(path.join(dir, 'i18n.js'), 'utf8'), sandbox);

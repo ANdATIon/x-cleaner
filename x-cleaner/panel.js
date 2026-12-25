@@ -47,9 +47,9 @@
     #log .ok { color: #00ba7c; } #log .err { color: #ff8a8a; } #log .info { color: #8b98a5; }
     a { color: #6cc4ff; }
   </style>
-  <button id="open" hidden>🧹 X Temizleyici</button>
+  <button id="open" hidden>🧹 X Cleaner</button>
   <div class="box">
-    <header><b>X Temizleyici<small>${XT.VERSION}</small></b><select id="lang" aria-label="Language">${XT.i18n.LANGS.map((l) => `<option value="${l}">${l.toUpperCase()}</option>`).join('')}</select><button id="min" class="quiet" title="${T`Küçült`}">–</button></header>
+    <header><b>X Cleaner<small>${XT.VERSION}</small></b><select id="lang" aria-label="Language">${XT.i18n.LANGS.map((l) => `<option value="${l}">${l.toUpperCase()}</option>`).join('')}</select><button id="min" class="quiet" title="${T`Küçült`}">–</button></header>
     <nav><button id="tab-chat" class="on">${T`Mesajlar`}</button><button id="tab-tweets">${T`Gönderiler`}</button></nav>
     <div id="busy" class="card" hidden><span id="status">${T`Çalışıyor…`}</span><button id="stop">${T`Durdur`}</button></div>
 
@@ -60,7 +60,7 @@
         <div id="ask" class="stack" hidden>
           <button id="add" class="primary wide">${T`Eski arşive yalnız yenileri ekle`}</button>
           <button id="full" class="quiet wide">${T`Baştan hepsini arşivle`}</button>
-          <p class="hint">${T`Eklerken eski X-Arsiv_… dosyasını seç. Yeni bir dosya iner, eskisi durur.`}</p>
+          <p class="hint">${T`Eklerken eski X-Archive_… dosyasını seç. Yeni bir dosya iner, eskisi durur.`}</p>
         </div>
         <label class="check"><input type="checkbox" id="marks" checked> ${T`Mesajların yanında ✓ göster`}</label>
         <div class="stack">

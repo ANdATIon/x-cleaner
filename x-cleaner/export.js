@@ -316,14 +316,14 @@
 
   // Arşivden silmek için liste: eskiden yeniye, yalnız kimlik, taraf ve "silindi" işareti.
   function parse(html) {
-    if (/<div class="msg [^>]*data-state=/.test(html)) throw new Error(T`Bu bir doğrulama sonucu. "X-Arsiv_…" dosyasını seç.`);
+    if (/<div class="msg [^>]*data-state=/.test(html)) throw new Error(T`Bu bir doğrulama sonucu. "X-Archive_…" dosyasını seç.`);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const list = [...doc.querySelectorAll('main .msg[data-id]')].map((el) => ({
       id: el.dataset.id,
       own: el.classList.contains('own'),
       gone: !!el.querySelector('.gone'),
     }));
-    if (!list.length) throw new Error(T`Bu dosyada mesaj yok. "X-Arsiv_…" dosyasını seç.`);
+    if (!list.length) throw new Error(T`Bu dosyada mesaj yok. "X-Archive_…" dosyasını seç.`);
     if (list.some((m) => !m.id)) throw new Error(T`Bu arşivde mesaj kimliği yok (eski biçim). "Baştan arşivle" ile yeniden al.`);
     return {
       list,
@@ -446,7 +446,7 @@ ${body}
   function download(content, title, now) {
     const safe = title.replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 30).replace(/^_+|_+$/g, '') || 'sohbet';
     const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    const name = `X-Arsiv_${safe}_${stamp}.html`;
+    const name = `X-Archive_${safe}_${stamp}.html`;
     const url = URL.createObjectURL(new Blob([content], { type: 'text/html;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
@@ -459,7 +459,7 @@ ${body}
   // Var olan arşive ekler. full değilse aşağıdan yukarı okur ve arşivdeki 30 mesaj art arda
   // görülünce durur: yalnız yeniler okunur.
   async function append(old, { full = false, progress } = {}) {
-    if (/<div class="msg [^>]*data-state=/.test(old)) throw new Error(T`Bu bir doğrulama sonucu. "X-Arsiv_…" dosyasını seç.`);
+    if (/<div class="msg [^>]*data-state=/.test(old)) throw new Error(T`Bu bir doğrulama sonucu. "X-Archive_…" dosyasını seç.`);
     const known = knownIds(old);
     if (!known.size) throw new Error(T`Bu dosyada mesaj kimliği yok (eski biçim). "Baştan arşivle"yi kullan.`);
     const key = XT.index.chatKey();

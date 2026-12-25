@@ -1,9 +1,11 @@
-# Özel mesajlar: arşiv ve doğrulama dosyaları asla depoya girmez.
+# Private: archive and verification files must never enter the repository.
 arsiv/
+X-Archive*.html
+X-Verification*.html
 X-Arsiv*.html
 X-Dogrulama*.html
 
-# Bu bilgisayara ait ayarlar
+# Local settings
 .claude/
 *.log
 .env
