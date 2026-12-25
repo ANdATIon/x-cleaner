@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Sahte X (yalnız test)</title>
+<style>
+  body { font: 14px system-ui; width: 520px; margin: 10px; }
+  [role=article] { border: 1px solid #ccc; margin: 6px 0; padding: 8px; height: 130px; }
+  [role=menu], [role=alertdialog] { position: fixed; top: 80px; left: 80px; background: #fff; border: 1px solid #000; padding: 8px; z-index: 5; }
+  [role=menuitem] { display: block; cursor: pointer; padding: 4px; }
+</style>
+<nav><a href="/home">Ana sayfa</a> <a href="/i/chat">Sohbet</a> <a href="/benim">Profil</a></nav>
+<div id="chat-host"></div>
+<div id="timeline"></div>
+<div style="height: 200px"></div>
+<script>
+  // Sahte "sunucu": silinenler sayfa yenilense de silinmiş kalır.
+  window.__mock = JSON.parse(sessionStorage.getItem('mock') || '[]');
+  const record = (id, scope) => {
+    __mock.push({ id, scope });
+    sessionStorage.setItem('mock', JSON.stringify(__mock));
+  };
+  const gone = (id) => __mock.some((e) => e.id === id);
+
+  function popup(root, role, items) {
+    const box = document.createElement('div');
+    box.setAttribute('role', role);
+    for (const [label, action] of items) {
+      const b = document.createElement('button');
+      if (role === 'menu') b.setAttribute('role', 'menuitem');
+      b.textContent = label;
+      b.onclick = () => { box.remove(); action && action(); };
+      box.appendChild(b);
+    }
+    root.appendChild(box);
+  }
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const r of [document, document.getElementById('chat-host').shadowRoot]) {
+      r.querySelectorAll('[role=menu]').forEach((m) => m.remove());
+    }
+  }, true);
+
+  // ---- Sohbet: shadow root + sanal kaydırma ----
+  const shadow = document.getElementById('chat-host').attachShadow({ mode: 'open' });
+  shadow.innerHTML = `<style>
+    [data-testid=dm-message-scroller] { height: 240px; overflow-y: auto; border: 1px solid #888; }
+    .row { display: flex; min-height: 34px; }
+    .justify-end { justify-content: flex-end; } .justify-start { justify-content: flex-start; }
+    [role=menu], [role=dialog] { position: fixed; top: 80px; left: 80px; background: #fff; border: 1px solid #000; padding: 8px; z-index: 5; }
+    [role=menuitem] { display: block; }
+  </style><div data-testid="dm-message-scroller"></div>`;
+  const scroller = shadow.querySelector('[data-testid=dm-message-scroller]');
+  const TOTAL = 30;
+  let oldest = TOTAL + 1;
+
+  function deleteRow(id, scope) {
+    record(id, scope);
+    setTimeout(() => shadow.querySelector(`[data-dm-message-row="${id}"]`)?.remove(), 120);
+  }
+
+  function actions(n, id) {
+    const own = n % 2 === 1;
+    const confirm = (scope) => popup(shadow, 'dialog', [['İptal'], ['Sil', () => deleteRow(id, scope)]]);
+    if (!own) return [['Benim için sil', () => confirm('me')]];
+    if (n === 15) return [['Benim için sil', () => confirm('me')]];          // eski mesaj: herkes için yok
+    if (n === 9) return [['Sil', () => confirm('belirsiz')]];                // kapsamı yazmayan pencere
+    if (n % 6 === 1) return [['Sil', () => popup(shadow, 'menu', [
+      ['Sadece ben', () => deleteRow(id, 'me')], ['Herkes', () => deleteRow(id, 'all')]])]];
+    if (n % 6 === 3) return [['Herkes için sil', () => confirm('all')], ['Benim için sil', () => confirm('me')]];
+    return [['Sil', () => popup(shadow, 'dialog', [
+      ['Benim için sil', () => deleteRow(id, 'me')], ['Herkes için sil', () => deleteRow(id, 'all')], ['İptal']])]];
+  }
+
+  function row(n) {
+    const id = 'm' + n;
+    const el = document.createElement('div');
+    el.className = 'row ' + (n % 2 ? 'justify-end' : 'justify-start');
+    el.setAttribute('data-dm-message-row', id);
+    // 13 numaralı mesajın metni "dün": gün başlığı sanılmamalı.
+    el.innerHTML = `<div data-dm-message-focus-target="${id}:content">${n === 13 ? 'dün' : 'mesaj ' + n}</div>`;
+    el.firstChild.addEventListener('mouseover', () => {
+      if (el.querySelector('button')) return;
+      const more = document.createElement('button');
+      more.dataset.testid = 'message-overflow-button-' + id;
+      more.textContent = '⋯';
+      more.onclick = () => popup(shadow, 'menu', actions(n, id));
+      el.appendChild(more);
+    });
+    return el;
+  }
+
+  // Gün başlıkları: 1-10, 11-20, 21-25, 26-30.
+  const dayHeaders = { 1: '12 Mar 2024', 11: '5 Ocak', 21: 'Dün', 26: 'Bugün' };
+  function loadOlder() {
+    if (oldest <= 1) return;
+    const before = scroller.scrollHeight;
+    const frag = document.createDocumentFragment();
+    const from = Math.max(1, oldest - 8);
+    for (let n = from; n < oldest; n++) {
+      if (dayHeaders[n]) {
+        const h = document.createElement('div');
+        h.textContent = dayHeaders[n];
+        frag.appendChild(h);
+      }
+      if (!gone('m' + n)) frag.appendChild(row(n));
+    }
+    oldest = from;
+    scroller.prepend(frag);
+    scroller.scrollTop += scroller.scrollHeight - before;
+  }
+  loadOlder();
+  scroller.scrollTop = scroller.scrollHeight;
+  // Gerçek X gibi: en alttayken programla yapılan kaydırma geri alınır; fare tekeri olayı sabitlemeyi bırakır.
+  let pinned = true;
+  scroller.addEventListener('wheel', (e) => {
+    pinned = e.deltaY > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 5;
+  });
+  setInterval(() => { if (pinned) scroller.scrollTop = scroller.scrollHeight; }, 16);
+  setInterval(() => { if (scroller.scrollTop < 60 || scroller.scrollHeight <= scroller.clientHeight) loadOlder(); }, 200);
+
+  // ---- Gönderiler (X'in yeni yapısı) ----
+  const posts = [
+    [101, 'benim', '2026-11-01'], [102, 'baska', '2026-10-01'], [103, 'baska', '2020-01-01', true],
+    [104, 'benim', '2014-05-01'], [105, 'benim', '2011-02-01'], [106, 'benim', '2010-01-01'], [107, 'baska', '2009-01-01'],
+  ];
+  const timeline = document.getElementById('timeline');
+  let next = 0;
+  function addPosts(count) {
+    for (; count > 0 && next < posts.length; count--, next++) {
+      const [n, author, date, repost] = posts[next];
+      const id = 't' + n;
+      if (gone(id)) continue;
+      // Kimlik tarihi taşır; Kasım 2010 öncesi kimlikler küçüktür.
+      const ms = Date.parse(date + 'T10:00:00Z') - 1288834974657;
+      const postId = ms > 0 ? String(BigInt(ms) << 22n) : String(7000000000 + n);
+      const a = document.createElement('div');
+      a.setAttribute('role', 'article');
+      a.setAttribute('data-href', `/${author}/status/${postId}`);
+      a.innerHTML = `${repost ? `<div id="p${n}-social">Yeniden gönderdin</div>` : ''}
+        <span id="p${n}-text">gönderi ${n}</span>
+        <button aria-haspopup="menu" data-more>⋯</button>
+        <span data-engagement-action="retweet"><button aria-haspopup="menu" data-rt>rt</button></span>
+        ${n === 104 ? '<div role="article" data-href="/baska/status/1234567890123456789">alıntı</div>' : ''}`;
+      a.querySelector('[data-more]').onclick = () => popup(document.body, 'menu', author === 'benim'
+        ? [['Sil', () => popup(document.body, 'alertdialog', [['Sil', () => { record(id, 'tweet'); a.remove(); }], ['İptal']])], ['Profiline sabitle']]
+        : [['@baska adlı kişiyi engelle']]);
+      let reposted = !!repost;
+      a.querySelector('[data-rt]').onclick = () => popup(document.body, 'menu', reposted
+        ? [['Yeniden göndermeyi geri al', () => { reposted = false; record(id, 'unrepost'); }], ['Alıntıla']]
+        : [['Yeniden gönder'], ['Alıntıla']]);
+      timeline.appendChild(a);
+    }
+  }
+  addPosts(4);
+  // Kaydırma olayı gizli panelde gelmediği için zamanlayıcıyla denetlenir.
+  setInterval(() => { if (innerHeight + scrollY > document.body.scrollHeight - 250) addPosts(2); }, 300);
+
+  // ?nonav: kullanıcı adının otomatik bulunamadığı durumu taklit eder.
+  if (location.search.includes('nonav')) document.querySelector('nav').remove();
+</script>
+<script src="/x-temizleyici/core.js"></script>
+<script src="/x-temizleyici/tweets.js"></script>
+<script src="/x-temizleyici/dates.js"></script>
+<script src="/x-temizleyici/chat.js"></script>
+<script src="/x-temizleyici/probe.js"></script>
+<script src="/x-temizleyici/panel.js"></script>
+</html>

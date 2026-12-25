@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yapay sohbet (yalnız eklentinin kendi mantığını sınar)</title>
+<style>
+  body { margin: 0; background: #000; color: #e7e9ea; font: 14px system-ui; }
+  [data-testid="dm-conversation-username"] { padding: 8px 16px; font-weight: 700; }
+  #scroller { height: 520px; width: 560px; overflow: auto; border: 1px solid #333; margin-left: 16px; }
+  [data-dm-message-row] { display: flex; position: relative; padding: 4px 70px 4px 70px; gap: 6px; }
+  .justify-end { justify-content: flex-end; }
+  .justify-start { justify-content: flex-start; }
+  [data-message-content] { background: #2f3336; border-radius: 16px; padding: 6px 12px; max-width: 280px; }
+  .justify-end [data-message-content] { background: #1d9bf0; }
+  [role="menu"], [role="dialog"] { position: fixed; top: 80px; left: 80px; background: #222; border: 1px solid #555; border-radius: 10px; padding: 8px; }
+  [role="menu"] div, [role="dialog"] div[role] { padding: 4px 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div data-testid="dm-conversation-username">Yapay Sohbet</div>
+<div id="scroller" data-testid="dm-message-scroller"></div>
+<div id="layer"></div>
+<script>
+  // ?uzun=600: X gibi yalnız görünen satırları çizen, eskileri yukarı çıkınca 40'ar yükleyen liste.
+  const LONG = Number(new URLSearchParams(location.search).get('uzun')) || 0;
+  history.replaceState(null, '', '/i/chat/111-222');
+  // Panel görünmüyorken kare çizilmez; yalnız bu yapay sayfada zamanlayıcıya bağlanır.
+  window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 16);
+
+  const scroller = document.getElementById('scroller');
+  const layer = document.getElementById('layer');
+  const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const T = (window.T = { variant: 'real', deletions: [], messages: [], files: [] });
+  let serial = 0;
+
+  function add(own, text) {
+    const n = ++serial;
+    const m = { id: uuid(n), own, text: text || `${own ? 'benim' : 'gelen'} mesaj ${n}`, time: `12:${String(n % 60).padStart(2, '0')}` };
+    T.messages.push(m);
+    render(m);
+    return m;
+  }
+  function render(m) {
+    const item = document.createElement('div');
+    item.setAttribute('data-dm-item-key', m.id);
+    item.dataset.index = String(scroller.children.length);
+    item.innerHTML = `<div data-dm-message-row="${m.id}" class="${m.own ? 'justify-end' : 'justify-start'}">
+      <button data-testid="message-overflow-button-${m.id}" data-act="menu">⋯</button>
+      <div data-message-content-column="${m.own ? 'sent' : 'received'}" data-dm-message-focus-target="${m.id}:content">
+        <div data-message-content role="button"><span data-message-text></span></div><span>${m.time}</span></div></div>`;
+    item.querySelector('[data-message-text]').textContent = m.text;
+    scroller.appendChild(item);
+  }
+  T.add = add;
+  if (!LONG) for (let i = 0; i < 40; i++) add(i % 3 === 0);
+
+  // Uzun sohbet: T.locked içindekilerde "Herkes" yoktur.
+  T.locked = new Set();
+  const HEIGHT = 56;
+  const nodes = new Map();
+  let older = 0; // henüz yüklenmemiş eski mesaj sayısı
+  let loading = false;
+  function paint() {
+    const list = T.messages.slice(older);
+    const first = Math.max(0, Math.floor(scroller.scrollTop / HEIGHT) - 6);
+    const last = Math.min(list.length, Math.ceil((scroller.scrollTop + scroller.clientHeight) / HEIGHT) + 6);
+    const wanted = list.slice(first, last).map((m, i) => {
+      let node = nodes.get(m.id);
+      if (!node) {
+        render(m);
+        node = scroller.lastElementChild;
+        node.style.cssText = `height:${HEIGHT}px;overflow:hidden`;
+        nodes.set(m.id, node);
+      }
+      node.dataset.index = String(first + i);
+      return node;
+    });
+    const [top, bottom] = T.spacers;
+    top.style.height = `${first * HEIGHT}px`;
+    bottom.style.height = `${(list.length - last) * HEIGHT}px`;
+    const current = [...scroller.querySelectorAll('[data-dm-item-key]')];
+    if (current.length !== wanted.length || current.some((n, i) => n !== wanted[i])) scroller.replaceChildren(top, ...wanted, bottom);
+  }
+  function load() {
+    if (loading || !older || scroller.scrollTop > 200) return;
+    loading = true;
+    setTimeout(() => {
+      const extra = Math.min(40, older);
+      const at = scroller.scrollTop;
+      older -= extra;
+      paint();
+      scroller.scrollTop = at + extra * HEIGHT;
+      paint();
+      loading = false;
+    }, 500);
+  }
+  // Mesajların sahipliği değiştirilince satırlar yeniden üretilir (yalnız uzun sohbet).
+  T.redraw = () => {
+    nodes.clear();
+    paint();
+    scroller.scrollTop = scroller.scrollHeight;
+    paint();
+  };
+  if (LONG) {
+    T.spacers = [document.createElement('div'), document.createElement('div')];
+    // En eski 90 mesajda senin olanlar kilitli, sonra 300 gelen mesaj, sonra karışık.
+    for (let i = 0; i < LONG; i++) {
+      const own = i < 90 ? i % 3 === 0 : i < 390 ? false : i % 10 === 0;
+      T.messages.push({ id: uuid(++serial), own, text: `${own ? 'benim' : 'gelen'} mesaj ${serial}`, time: '12:00' });
+      if (own && i < 90) T.locked.add(uuid(serial));
+    }
+    older = LONG - 40;
+    scroller.append(...T.spacers);
+    paint();
+    scroller.scrollTop = scroller.scrollHeight;
+    paint();
+    setInterval(() => {
+      paint();
+      load();
+    }, 30);
+  }
+
+  const close = () => (layer.innerHTML = '');
+  function remove(id, how) {
+    const m = T.messages.find((x) => x.id === id);
+    T.deletions.push({ id, own: m.own, how });
+    T.messages = T.messages.filter((x) => x !== m);
+    scroller.querySelector(`[data-dm-item-key="${id}"]`)?.remove();
+    nodes.delete(id);
+    if (LONG) paint();
+    close();
+  }
+  const show = (role, html, id) => {
+    layer.innerHTML = `<div role="${role}" data-for="${id}">${html}</div>`;
+  };
+  const menuItem = (act, text) => `<div role="menuitem" data-act="${act}">${text}</div>`;
+  const button = (act, text) => `<button data-act="${act}">${text}</button>`;
+  // Gerçek X'te görülen yapı: "Sil" aynı menüde başlık, "Sadece ben", kırmızı "Herkes" ve diğer
+  // satırları açar; "Herkes" ikinci bir uyarı olmadan siler. Diğer variant'lar bozuk durumlardır.
+  function chooser(id) {
+    const rest = ["Grok'a soru sor", 'Sabitle', 'İlet', 'Düzenle', 'Kopyala', 'Yanıtla'].map((t) => menuItem('x', t)).join('');
+    const red = T.variant === 'notred' ? '' : ' style="color:rgb(244,33,46)"';
+    let all = `<div role="menuitem" data-act="${T.variant === 'after-dialog' ? 'ask' : 'all'}"${red}>Herkes</div>`;
+    if (T.variant === 'onlyme' || T.locked.has(id)) all = '';
+    if (T.variant === 'two') all += all;
+    show('menu', '<p>Bu mesajı şunun için sil…</p>' + menuItem('me', 'Sadece ben') + all + rest, id);
+  }
+
+  // X gibi: tıklamalar belge düzeyinde işlenir.
+  document.addEventListener('click', (event) => {
+    const el = event.target.closest('[data-act]');
+    if (!el || event.composedPath().some((n) => n.id === 'xt-temizleyici-host')) return;
+    const act = el.dataset.act;
+    const id = el.closest('[data-for]')?.dataset.for || el.closest('[data-dm-item-key]')?.dataset.dmItemKey;
+    if (act === 'menu') {
+      const m = T.messages.find((x) => x.id === id);
+      show('menu', m.own ? menuItem('del', 'Sil') + menuItem('x', 'Düzenle') + menuItem('x', 'Kopyala') : menuItem('me', 'Benim için sil') + menuItem('x', 'Kopyala'), id);
+      // Başka bir mesajın Escape ile kapanmayan "Herkes" menüsü (kötü durum).
+      if (T.variant === 'stale' && !document.getElementById('stale')) {
+        const other = T.messages.find((x) => x.own && x.id !== id);
+        document.body.insertAdjacentHTML('beforeend', `<div id="stale" role="menu" data-for="${other.id}"><div role="menuitem" data-act="all" style="color:rgb(244,33,46)">Herkes</div></div>`);
+      }
+    } else if (act === 'del') {
+      if (T.variant === 'stale') return;
+      else if (T.variant === 'direct') remove(id, 'sormadan');
+      else if (T.variant === 'dialog') show('dialog', '<p>Silinsin mi?</p>' + button('plain', 'Sil') + button('cancel', 'İptal'), id);
+      else chooser(id);
+    } else if (act === 'ask') show('dialog', '<p>Emin misin?</p>' + button('all', 'Sil') + button('cancel', 'İptal'), id);
+    else if (act === 'all' && T.variant === 'emoji') {
+      // Gerçek X'te görüldü: tepki seçici açılıyor ve kapanana kadar satır ekranda kalıyor.
+      close();
+      T.pending = id;
+      document.body.insertAdjacentHTML('beforeend', '<div id="emoji" role="dialog"><button>👍</button><button>🎉</button></div>');
+    } else if (act === 'all' && T.variant === 'slow') {
+      close();
+      setTimeout(() => remove(id, 'herkesten'), 9000);
+    } else if (act === 'all') remove(id, 'herkesten');
+    else if (act === 'me') remove(id, 'benden');
+    else if (act === 'plain') remove(id, 'belirsiz');
+    else if (act === 'cancel') close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    close();
+    const emoji = document.getElementById('emoji');
+    if (emoji) {
+      emoji.remove();
+      remove(T.pending, 'herkesten');
+    }
+  });
+
+  // İndirilen dosya yakalanır (diske yazılmaz).
+  URL.createObjectURL = (blob) => (blob.text().then((t) => T.files.push(t)), 'blob:test');
+  URL.revokeObjectURL = () => {};
+  HTMLAnchorElement.prototype.click = function () {};
+</script>
+<script src="/x-temizleyici/core.js"></script>
+<script src="/x-temizleyici/lock.js"></script>
+<script src="/x-temizleyici/pace.js"></script>
+<script src="/x-temizleyici/limit.js"></script>
+<script src="/x-temizleyici/index.js"></script>
+<script src="/x-temizleyici/tweets.js"></script>
+<script src="/x-temizleyici/dates.js"></script>
+<script src="/x-temizleyici/chat.js"></script>
+<script src="/x-temizleyici/export.js"></script>
+<script src="/x-temizleyici/match.js"></script>
+<script src="/x-temizleyici/probe.js"></script>
+<script src="/x-temizleyici/marks.js"></script>
+<script src="/x-temizleyici/panel.js"></script>
+</body>
+</html>

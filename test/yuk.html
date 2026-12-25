@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>İkili doğrulama yük testi</title>
+<!--
+  Yalnız ikili doğrulama EKRANININ büyük sohbetteki hızını ve sorun yakalamasını ölçer.
+  X'i taklit etmez: export.js'in yerine uydurma mesaj veren üç küçük fonksiyon koyar.
+  yuk.html?n=11000  →  konsolda: await yukTesti()
+-->
+<script src="/x-temizleyici/match.js"></script>
+<script>
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const N = Number(new URLSearchParams(location.search).get('n')) || 11000;
+  const clock = (i) => `${String(Math.floor(i / 60) % 24).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}`;
+  const live = Array.from({ length: N }, (_, i) => ({
+    id: `m${i}`, own: i % 9 < 5, time: clock(i), body: `deneme mesajı ${i}`, images: [], media: [],
+  }));
+
+  XT.job = { running: false, stop: false };
+  XT.log = () => {};
+  XT.archive = {
+    openChat: () => ({ title: 'Yük testi', scroller: document.createElement('div'), stopped: () => XT.job.stop, move() {} }),
+    toEnd: async () => {},
+    walk: async (chat, direction, visit) => {
+      const list = direction > 0 ? live : [...live].reverse();
+      for (let i = 0; i < list.length && !chat.stopped(); i += 60) {
+        list.slice(i, i + 60).forEach(visit);
+        await sleep(10);
+      }
+    },
+  };
+
+  // Arşiv dosyası: broken=true ise bir mesaj eksik, biri fazla, biri değişik.
+  function archiveFile(broken) {
+    const list = live.map((m) => ({ ...m }));
+    if (broken) {
+      list[7].body = 'değişmiş metin';
+      list.splice(5, 1);
+      list.splice(100, 0, { id: 'hayalet', own: true, time: '10:00', body: 'sohbette olmayan' });
+    }
+    const body = list
+      .map((m) => `<div class="msg ${m.own ? 'own' : 'other'}" data-id="${m.id}"><div class="bubble">${m.body}</div><div class="meta">x · ${m.time}</div></div>`)
+      .join('');
+    return new File([`<!doctype html><h1>Yük testi</h1><main>${body}</main>`], 'X-Arsiv_yuk.html');
+  }
+
+  // Ekranı açar, dosyayı seçtirir; limit saniye içindeki en uzun takılmayı ölçer.
+  async function yukTesti({ broken = false, limit = 60, file = null } = {}) {
+    let worst = 0;
+    const watch = new PerformanceObserver((l) => l.getEntries().forEach((e) => (worst = Math.max(worst, e.duration))));
+    watch.observe({ type: 'longtask' });
+    const started = performance.now();
+    let result;
+    XT.job = { running: true, stop: false };
+    const run = XT.match.run().then((r) => (result = r)).finally(() => (XT.job.running = false));
+    await sleep(50);
+    const root = document.getElementById('xt-eslestirme-host').shadowRoot;
+    const input = root.querySelector('input[type=file]');
+    const transfer = new DataTransfer();
+    transfer.items.add(file || archiveFile(broken));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change'));
+    await Promise.race([run, sleep(limit * 1000)]);
+    watch.disconnect();
+    return {
+      n: N,
+      finished: !!result,
+      seconds: Math.round((performance.now() - started) / 100) / 10,
+      longestFreezeMs: Math.round(worst),
+      cardsOnScreen: root.querySelectorAll('.card').length,
+      heads: root.querySelector('.heads').textContent,
+      banner: root.querySelector('.banner').textContent.slice(0, 90),
+      result,
+      hidden: document.hidden,
+    };
+  }
+</script>
+</html>

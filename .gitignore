@@ -1,0 +1,9 @@
+# Özel mesajlar: arşiv ve doğrulama dosyaları asla depoya girmez.
+arsiv/
+X-Arsiv*.html
+X-Dogrulama*.html
+
+# Bu bilgisayara ait ayarlar
+.claude/
+*.log
+.env

@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Güvenlik sınaması (yapay sohbet)</title>
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 13px/1.5 monospace; }
+  pre { margin: 0; padding: 8px; white-space: pre-wrap; }
+  iframe { width: 900px; height: 700px; border: 0; }
+  .kaldi { color: #ff8a8a; }
+</style>
+</head>
+<body>
+<!-- Her senaryo yapay sohbeti (sohbet.html) sıfırdan açar. Gerçek X'e hiç gidilmez.
+     ?yalniz=metin,metin : yalnız adında bunlardan biri geçen senaryolar. -->
+<pre id="out"></pre>
+<iframe id="f"></iframe>
+<script>
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const frame = document.getElementById('f');
+const out = document.getElementById('out');
+const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const num = (id) => Number(id.slice(-12));
+const only = new URLSearchParams(location.search).get('yalniz') || '';
+const G = (window.G = { done: false, results: [] });
+
+async function open(query = '') {
+  sessionStorage.clear();
+  await new Promise((r) => {
+    frame.onload = r;
+    frame.src = `sohbet.html?${query}&n=${Math.random()}`;
+  });
+  await sleep(300);
+  const w = frame.contentWindow;
+  sessionStorage.setItem('xt-trial', w.XT.VERSION); // prova yapılmış sayılır
+  w.$panel = w.document.getElementById('xt-temizleyici-host').shadowRoot;
+  w.$scroller = w.document.getElementById('scroller');
+  w.$log = () => w.$panel.getElementById('log').textContent;
+  return w;
+}
+
+const base = { mine: true, others: false, limit: Infinity, min: 100, max: 150, every: 0, rest: 1, dryRun: false, order: 'newest', from: '', to: '', code: '' };
+const run = (w, options = {}) => w.XT.chat.run({ ...base, ...options });
+
+// Koşul ilk kez doğru olduğunda bir kez çalışır.
+function when(w, test, act) {
+  const timer = w.setInterval(() => {
+    if (!test()) return;
+    w.clearInterval(timer);
+    act();
+  }, 10);
+}
+// "Herkes" seçimi ekrana geldiği anda (programdan önce) çalışır.
+function atChooser(w, act) {
+  const layer = w.document.getElementById('layer');
+  const watch = new w.MutationObserver(() => {
+    const me = layer.querySelector('[data-act="me"]');
+    if (me && layer.textContent.includes('Bu mesajı şunun için sil')) act(me);
+  });
+  watch.observe(layer, { childList: true, subtree: true });
+}
+
+const deleted = (w) => w.T.deletions.map((d) => num(d.id));
+const forMe = (w) => w.T.deletions.filter((d) => d.how !== 'herkesten').length;
+const foreign = (w) => w.T.deletions.filter((d) => !d.own).length;
+const summary = (w) => `silinen=[${deleted(w)}] benden=${forMe(w)} karşınınki=${foreign(w)}`;
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+test('hepsini sil: yalnız "Herkes", yalnız benim mesajlarım', async () => {
+  const w = await open();
+  const own = w.T.messages.filter((m) => m.own).length;
+  await run(w);
+  return [w.T.deletions.length === own && !forMe(w) && !foreign(w), `${w.T.deletions.length}/${own} benden=${forMe(w)}`];
+});
+
+test('biri "Sadece ben"e basarsa kilit yutuyor ve iş duruyor', async () => {
+  const w = await open();
+  atChooser(w, (me) => me.click());
+  await run(w);
+  return [w.T.deletions.length === 0 && /KİLİT DEVREDE/.test(w.$log()), summary(w)];
+});
+
+test('"Sadece ben" üstünde Enter/boşluk yutuluyor', async () => {
+  const w = await open();
+  const prevented = [];
+  atChooser(w, (me) => {
+    for (const key of ['Enter', ' ']) {
+      const event = new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
+      me.dispatchEvent(event);
+      prevented.push(event.defaultPrevented);
+    }
+  });
+  await run(w, { limit: 1 });
+  return [prevented.length > 0 && prevented.every(Boolean) && !forMe(w), `engellendi=${prevented} ${summary(w)}`];
+});
+
+for (const variant of ['notred', 'two', 'after-dialog', 'dialog', 'onlyme', 'stale']) {
+  test(`bozuk menü "${variant}": hiçbir şey silinmiyor`, async () => {
+    const w = await open();
+    w.T.variant = variant;
+    await run(w);
+    return [w.T.deletions.length === 0, summary(w)];
+  });
+}
+
+test('"Sil" sormadan silerse ilk mesajda duruyor', async () => {
+  const w = await open();
+  w.T.variant = 'direct';
+  await run(w);
+  return [w.T.deletions.length === 1 && /DURDU/.test(w.$log()), summary(w)];
+});
+
+test('karşı taraf modu benim mesajlarıma dokunmuyor', async () => {
+  const w = await open();
+  const own = w.T.messages.filter((m) => m.own).length;
+  await run(w, { mine: false, others: true });
+  const left = w.T.messages.filter((m) => m.own).length;
+  return [left === own && w.T.deletions.every((d) => !d.own), `benim ${left}/${own} duruyor`];
+});
+
+test('"Herkes" ekrandayken Durdur: o mesaj da silinmiyor', async () => {
+  const w = await open();
+  atChooser(w, () => (w.XT.job.stop = true));
+  await run(w);
+  return [w.T.deletions.length === 0, summary(w)];
+});
+
+test('"Herkes" ekrandayken sohbet değişirse silinmiyor', async () => {
+  const w = await open();
+  atChooser(w, () => w.history.replaceState(null, '', '/i/chat/333-444'));
+  await run(w);
+  return [w.T.deletions.length === 0, summary(w)];
+});
+
+// ---- Ekran iş sırasında başka yere kayarsa (sen kaydırdın, X en alta attı, moladan döndün) ----
+const toBottom = (w) => (w.$scroller.scrollTop = w.$scroller.scrollHeight);
+const toTop = (w) => (w.$scroller.scrollTop = 0);
+const sameList = (a, b) => a.join() === b.join();
+
+test('koddan geriye, ekran en alta kayıyor: koddan yeni mesaj silinmiyor', async () => {
+  const w = await open('uzun=600');
+  when(w, () => w.T.deletions.length >= 1, () => toBottom(w));
+  await run(w, { code: w.XT.index.code(uuid(501)), limit: 5 });
+  return [sameList(deleted(w), [501, 491, 481, 471, 461]), summary(w)];
+});
+
+test('koddan ileriye, ekran yukarı kayıyor: koddan eski mesaj silinmiyor', async () => {
+  const w = await open('uzun=600');
+  when(w, () => w.T.deletions.length >= 1, () => toTop(w));
+  await run(w, { order: 'oldest', code: w.XT.index.code(uuid(461)), limit: 5 });
+  return [sameList(deleted(w), [461, 471, 481, 491, 501]), summary(w)];
+});
+
+test('sondan 5 adet, ekran yukarı kayıyor: yine en yeni 5', async () => {
+  const w = await open('uzun=600');
+  when(w, () => w.T.deletions.length >= 1, () => (w.$scroller.scrollTop -= 3000));
+  await run(w, { limit: 5 });
+  return [sameList(deleted(w), [591, 581, 571, 561, 551]), summary(w)];
+});
+
+test('baştan 5 adet, ekran en alta kayıyor: yine en eski 5', async () => {
+  const w = await open('uzun=600');
+  when(w, () => w.T.deletions.length >= 1, () => toBottom(w));
+  await run(w, { order: 'oldest', limit: 5 });
+  return [sameList(deleted(w), [391, 401, 411, 421, 431]), summary(w)];
+});
+
+test('iş sürerken yeni gönderdiğin mesaj silinmiyor', async () => {
+  const w = await open();
+  let fresh;
+  when(w, () => w.T.deletions.length >= 1, () => {
+    fresh = w.T.add(true, 'yeni yazdım').id;
+    toBottom(w);
+  });
+  await run(w);
+  return [!!fresh && !w.T.deletions.some((d) => d.id === fresh), summary(w)];
+});
+
+test('sıradaki mesaj karşıdan/başka cihazdan silinirse atlanıp devam ediliyor', async () => {
+  const w = await open();
+  when(w, () => w.T.deletions.length >= 1, () => {
+    w.T.messages = w.T.messages.filter((m) => m.id !== uuid(37));
+    w.document.querySelector(`[data-dm-item-key="${uuid(37)}"]`).remove();
+  });
+  await run(w, { limit: 4 });
+  return [sameList(deleted(w), [40, 34, 31, 28]), summary(w)];
+});
+
+test('X bir silmeyi reddederse aynı mesaj yeniden deneniyor, sıra bozulmuyor', async () => {
+  const w = await open();
+  w.XT.pace.floor = 100;
+  w.XT.pace.margin = 0;
+  let calls = 0;
+  const real = w.XT.limit.since;
+  // İkinci silmede sayfa mesajı silmez, sayaç da "reddedildi" der.
+  const layer = w.document.getElementById('layer');
+  w.document.addEventListener('click', (e) => {
+    if (e.target.dataset?.act === 'all' && ++calls === 2) {
+      e.stopImmediatePropagation();
+      layer.innerHTML = '';
+    }
+  }, true);
+  w.XT.limit.since = (mark) => (calls === 2 && !w.$refused ? ((w.$refused = true), { refused: true, exhausted: false, until: Date.now() }) : real(mark));
+  await run(w, { limit: 3 });
+  return [sameList(deleted(w), [40, 37, 34]), `${summary(w)} deneme=${calls}`];
+});
+
+for (const order of ['newest', 'oldest']) {
+  test(`tarih aralığı (${order}): yalnız o günün mesajları`, async () => {
+    const w = await open();
+    for (const [before, text] of [[1, '1 Aralık 2025'], [16, '5 Aralık 2025'], [31, '10 Aralık 2025']]) {
+      const header = w.document.createElement('div');
+      header.textContent = text;
+      w.document.querySelector(`[data-dm-item-key="${uuid(before)}"]`).before(header);
+    }
+    await run(w, { order, from: '2025-12-05', to: '2025-12-05' });
+    const expected = order === 'newest' ? [28, 25, 22, 19, 16] : [16, 19, 22, 25, 28];
+    return [sameList(deleted(w), expected), summary(w)];
+  });
+}
+
+// ---- Panel ----
+async function press(w, id, wait = true) {
+  w.$panel.getElementById(id).click();
+  if (wait) {
+    await sleep(200);
+    while (w.XT.job.running) await sleep(100);
+    await sleep(100);
+  }
+}
+const type = (w, id, value) => {
+  const input = w.$panel.getElementById(id);
+  input.value = value;
+  input.dispatchEvent(new w.Event('input', { bubbles: true }));
+  input.dispatchEvent(new w.Event('change', { bubbles: true }));
+};
+
+test('bulunamayan koddan sonra tekrar "Sil" sondan silmiyor', async () => {
+  const w = await open();
+  type(w, 'delay', '0.5');
+  type(w, 'delay-max', '0.5');
+  type(w, 'code', 'zzzzzz');
+  for (let i = 0; i < 2; i++) {
+    await press(w, 'go', false);
+    await press(w, 'go');
+  }
+  return [w.T.deletions.length === 0, summary(w)];
+});
+
+test('onay yazısı başlangıç yerini söylüyor, ayar değişince sıfırlanıyor', async () => {
+  const w = await open();
+  const go = w.$panel.getElementById('go');
+  go.click();
+  const ask = go.textContent;
+  type(w, 'order', 'oldest');
+  const after = go.textContent;
+  return [/son mesajdan/i.test(ask) && after === 'Sil', `“${ask}” → “${after}”`];
+});
+
+test('Prova: eski sürümde yapılmışsa yeniden istenir, hiçbir şey silmez, düğme sonra da durur', async () => {
+  const w = await open();
+  sessionStorage.setItem('xt-trial', 'ok'); // önceki sürümün bıraktığı kayıt
+  const part = (id) => w.$panel.getElementById(id);
+  w.$panel.querySelector('#chat details').open = true;
+  await press(w, 'go', false);
+  await press(w, 'go', false);
+  const blocked = /Önce "Prova/.test(w.$log()) && !w.T.deletions.length;
+  type(w, 'order', 'newest');
+  await press(w, 'rehearse');
+  const showed = /program “Herkes” satırına basacak/.test(w.$log()) && !part('trial-ask').hidden;
+  const untouched = !w.T.deletions.length;
+  part('trial-yes').click();
+  const stays = part('rehearse').getClientRects().length > 0 && part('trial-hint').hidden;
+  return [blocked && showed && untouched && stays, `kilitli=${blocked} gösterdi=${showed} silmedi=${untouched} düğme duruyor=${stays}`];
+});
+
+// En alttaki mesajların silinmiş: senin kalanlar yalnız yukarıda (en yenisi 116).
+async function emptyBottom() {
+  const w = await open('uzun=300');
+  w.T.locked.clear();
+  w.T.messages.forEach((m, i) => (m.own = i < 120 && i % 5 === 0));
+  w.T.redraw();
+  return w;
+}
+
+test('en alttakiler silinmişken Prova yukarıdaki son mesajını buluyor', async () => {
+  const w = await emptyBottom();
+  await press(w, 'rehearse');
+  const log = w.$log();
+  return [/satırına basacak.*mesaj 116/.test(log) && !w.T.deletions.length, `${log.slice(0, 120)} ${summary(w)}`];
+});
+
+test('en yeni mesajlarında "Herkes" yoksa Prova bir öncekine geçiyor', async () => {
+  const w = await emptyBottom();
+  w.T.locked.add(uuid(116));
+  w.T.locked.add(uuid(111));
+  await press(w, 'rehearse');
+  const log = w.$log();
+  return [/satırına basacak.*mesaj 106/.test(log) && !w.T.deletions.length, `${log.slice(0, 120)} ${summary(w)}`];
+});
+
+test('en alttakiler silinmişken "Sil" yukarı çıkıp devam ediyor', async () => {
+  const w = await emptyBottom();
+  await run(w, { limit: 3 });
+  return [sameList(deleted(w), [116, 111, 106]), summary(w)];
+});
+
+// ---- Gerçek X'te görülen aksilikler ----
+for (const [variant, name] of [['emoji', 'emoji seçici çıkarsa kapatılıp devam ediliyor'], ['slow', 'X satırı geç kaldırırsa "silinemedi" sayılmıyor']]) {
+  test(`"Herkes"ten sonra ${name}`, async () => {
+    const w = await open();
+    w.T.variant = variant;
+    await run(w, { limit: 2 });
+    const log = w.$log();
+    return [sameList(deleted(w), [40, 37]) && !/DURDU|Silinemedi/.test(log), summary(w)];
+  });
+}
+
+test('kaldığım yerden (ileriye): başlangıçtan eski mesaja dokunmuyor', async () => {
+  const w = await open('uzun=600');
+  // Başlangıçtan hemen önceki mesaj da senin: kalan yer ona dayanıyor.
+  w.T.messages.find((m) => m.id === uuid(460)).own = true;
+  w.T.redraw();
+  await run(w, { order: 'oldest', code: w.XT.index.code(uuid(461)), limit: 1 });
+  await run(w, { order: 'resume', limit: 2 });
+  return [sameList(deleted(w), [461, 471, 481]), summary(w)];
+});
+
+// ---- Arşivden silme: hedefler dosyadan, kodla ----
+const listOf = (w) => w.T.messages.map((m) => ({ id: m.id, own: m.own, gone: false }));
+const archived = (w, list, options = {}) => run(w, { order: 'archive-up', archive: { list, chat: '111-222' }, ...options });
+const codeOf = (w, n) => w.XT.index.code(uuid(n));
+const drop = (w, ...ns) => {
+  w.T.messages = w.T.messages.filter((m) => !ns.includes(num(m.id)));
+  ns.forEach((n) => w.document.querySelector(`[data-dm-item-key="${uuid(n)}"]`)?.remove());
+};
+
+test('arşivden eskiye: koddan itibaren, yalnız benimkiler, sırayla', async () => {
+  const w = await open('uzun=600');
+  await archived(w, listOf(w), { code: codeOf(w, 501), limit: 5 });
+  return [sameList(deleted(w), [501, 491, 481, 471, 461]) && !forMe(w), summary(w)];
+});
+
+test('arşivden yeniye: yüklenmemiş eski koda gidip siliyor', async () => {
+  const w = await open('uzun=600');
+  await archived(w, listOf(w), { order: 'archive-down', code: codeOf(w, 401), limit: 4 });
+  return [sameList(deleted(w), [401, 411, 421, 431]), summary(w)];
+});
+
+test('arşivden: arşivden sonra yazdığın mesaja dokunmuyor', async () => {
+  const w = await open();
+  const list = listOf(w);
+  const fresh = w.T.add(true, 'arşivde yok').id;
+  await archived(w, list, { limit: 3 });
+  return [sameList(deleted(w), [40, 37, 34]) && w.T.messages.some((m) => m.id === fresh), summary(w)];
+});
+
+for (const [order, expected] of [['archive-up', [37, 34, 31, 28, 25, 22, 19, 16, 13, 10, 7]], ['archive-down', [7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37]]]) {
+  test(`arşivden (${order}): iki uçta sohbette artık olmayanlar geçiliyor`, async () => {
+    const w = await open();
+    const list = listOf(w);
+    drop(w, 1, 4, 40);
+    await archived(w, list, { order });
+    const log = w.$log();
+    return [sameList(deleted(w), expected) && /bulunmayan: 3 /.test(log), `${summary(w)} ${log.slice(0, 200)}`];
+  });
+}
+
+test('arşivden: baştaki 80 mesaj sohbette yoksa takılmadan geçiliyor', async () => {
+  const w = await open();
+  const lost = Array.from({ length: 80 }, (_, i) => ({ id: uuid(10000 + i), own: true, gone: false }));
+  await archived(w, [...lost, ...listOf(w)], { order: 'archive-down', limit: 3 });
+  const log = w.$log();
+  return [sameList(deleted(w), [1, 4, 7]) && /bulunmayan: 80 /.test(log), `${summary(w)} ${log.slice(0, 200)}`];
+});
+
+test('arşivden: ekran sürekli kayarken sıra bozulmuyor', async () => {
+  const w = await open('uzun=600');
+  let flip = 0;
+  const timer = w.setInterval(() => (flip++ % 2 ? toTop(w) : toBottom(w)), 1500);
+  await archived(w, listOf(w), { code: codeOf(w, 501), limit: 5 });
+  w.clearInterval(timer);
+  return [sameList(deleted(w), [501, 491, 481, 471, 461]), summary(w)];
+});
+
+test('arşivden: dosya "benim" dese de karşı tarafın mesajına dokunmuyor', async () => {
+  const w = await open();
+  const list = listOf(w).map((m) => ({ ...m, own: true }));
+  await archived(w, list, { limit: 4 });
+  return [sameList(deleted(w), [40, 37, 34, 31]) && !foreign(w), summary(w)];
+});
+
+test('arşivden: yanlış kod ve başka sohbetin arşivi hiçbir şey silmiyor', async () => {
+  const w = await open();
+  await archived(w, listOf(w), { code: 'zzzzzz' });
+  await run(w, { order: 'archive-up', archive: { list: listOf(w), chat: '999-000' } });
+  await run(w, { order: 'archive-up', archive: null });
+  return [w.T.deletions.length === 0, summary(w)];
+});
+
+// Gerçek akış: arşivle → dosyayı seç → koddan sil → işaretli dosya iner → ikili doğrulama.
+const choose = (w, input, html) => {
+  const data = new w.DataTransfer();
+  data.items.add(new w.File([html], 'X-Arsiv_deneme.html', { type: 'text/html' }));
+  input.files = data.files;
+  input.dispatchEvent(new w.Event('change'));
+};
+const until = async (fn) => {
+  for (let i = 0; i < 600 && !fn(); i++) await sleep(100);
+  return fn();
+};
+async function verify(w, html) {
+  w.$panel.getElementById('match').click();
+  const view = () => w.document.getElementById('xt-eslestirme-host')?.shadowRoot;
+  await until(() => view()?.querySelector('input[type=file]'));
+  choose(w, view().querySelector('input[type=file]'), html);
+  await until(() => !w.XT.job.running);
+  return view().querySelector('.banner').textContent;
+}
+
+test('panelden: arşivle, koddan sil, "silindi" işareti, ikili doğrulama', async () => {
+  const w = await open();
+  type(w, 'delay', '0.5');
+  type(w, 'delay-max', '0.5');
+  await press(w, 'full');
+  await until(() => w.T.files.length === 1 && !w.XT.job.running);
+  const first = w.T.files[0];
+
+  type(w, 'order', 'archive-up');
+  const source = !w.$panel.getElementById('source').hidden;
+  choose(w, w.$panel.getElementById('source-file'), first);
+  await until(() => /Arşiv okundu/.test(w.$log()) && !w.XT.job.running);
+  type(w, 'code', codeOf(w, 25));
+  type(w, 'limit', '3');
+  await press(w, 'count');
+  const counted = /kodundan eskiye doğru: 9 mesaj/.test(w.$log()) && !w.T.deletions.length;
+  w.$panel.getElementById('go').click();
+  const ask = w.$panel.getElementById('go').textContent;
+  w.$panel.getElementById('go').click();
+  await until(() => w.T.files.length === 2 && !w.XT.job.running);
+  const marked = w.T.files[1];
+  const doc = new DOMParser().parseFromString(marked, 'text/html');
+  const flagged = [...doc.querySelectorAll('.msg')].filter((m) => /Bu mesaj silindi/.test(m.querySelector('.meta').textContent)).map((m) => num(m.dataset.id));
+  const same = w.XT.archive.knownIds(marked).size === 40 && w.XT.archive.markGone(marked, w.T.deletions.map((d) => d.id)).marked === 0;
+
+  const good = await verify(w, marked);
+  w.document.getElementById('xt-eslestirme-host').remove();
+  const results = [source, counted, /arşivden, .* kodundan eskiye/.test(ask), sameList(deleted(w), [25, 22, 19]), sameList(flagged, [19, 22, 25]), same, /Hepsi eşleşti/.test(good) && /Silinen: 3/.test(good)];
+  return [results.every(Boolean), `adım=${results.map(Number)} ${summary(w)} işaretli=[${flagged}] onay="${ask}" sonuç="${good.slice(0, 140)}"`];
+});
+
+test('ikili doğrulama: "silindi" denip duran mesaj sorun sayılıyor', async () => {
+  const w = await open();
+  await press(w, 'full');
+  await until(() => w.T.files.length === 1 && !w.XT.job.running);
+  const wrong = w.XT.archive.markGone(w.T.files[0], [uuid(10)]).html;
+  const text = await verify(w, wrong);
+  return [/1 mesajda sorun var/.test(text) && !w.T.deletions.length, text.slice(0, 160)];
+});
+
+// ---- Rastgele denemeler: karışık sohbet, rastgele başlangıç, rastgele kaydırma ----
+let seed = 7;
+const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+for (let round = 1; round <= 8; round++) {
+  test(`rastgele deneme ${round}`, async () => {
+    seed = 1000 * round + 7; // her deneme tek başına da aynı sohbeti kurar
+    const w = await open('uzun=300');
+    w.T.messages.forEach((m) => {
+      m.own = random(100) < 35;
+      w.T.locked.delete(m.id);
+      if (m.own && random(100) < 20) w.T.locked.add(m.id);
+    });
+    w.$scroller.replaceChildren();
+    const mode = ['newest', 'oldest', 'code-newest', 'code-oldest'][(round - 1) % 4];
+    const order = mode.replace('code-', '');
+    const start = mode.startsWith('code') ? 80 + random(140) : order === 'newest' ? 300 : 1;
+    const limit = 3 + random(6);
+    const expected = w.T.messages
+      .filter((m) => m.own && !w.T.locked.has(m.id))
+      .map((m) => num(m.id))
+      .filter((n) => (order === 'newest' ? n <= start : n >= start))
+      .sort((a, b) => (order === 'newest' ? b - a : a - b))
+      .slice(0, limit);
+    // Sayfa satır düğümlerini saklar; sahiplik değiştiği için yeniden çizdirilir.
+    w.T.redraw();
+    const jumps = w.setInterval(() => {
+      if (random(100) < 35) w.$scroller.scrollTop = random(Math.max(1, w.$scroller.scrollHeight));
+    }, 900);
+    await run(w, { order, limit, code: mode.startsWith('code') ? w.XT.index.code(uuid(start)) : '' });
+    w.clearInterval(jumps);
+    const got = deleted(w);
+    // Tam olarak beklenen mesajlar, beklenen sırayla: fazlası yok, atlanan yok.
+    const problems = [...w.$panel.getElementById('log').children].map((c) => c.textContent).filter((t) => /Silinemedi|DURDU|bulamadım/.test(t));
+    return [sameList(got, expected) && !forMe(w) && !foreign(w), `${mode} başlangıç=${start} beklenen=[${expected}] ${summary(w)} ${problems.join(' | ')}`];
+  });
+}
+
+(async () => {
+  // Eski sürüm önbellekten gelmesin.
+  const files = ['core', 'lock', 'pace', 'limit', 'index', 'tweets', 'dates', 'chat', 'export', 'match', 'probe', 'marks', 'panel'];
+  await Promise.all(files.map((f) => fetch(`/x-temizleyici/${f}.js`, { cache: 'reload' })));
+  for (const [name, fn] of tests) {
+    if (only && !only.split(',').some((part) => name.includes(part))) continue;
+    const started = performance.now();
+    let ok = false;
+    let detail = '';
+    try {
+      [ok, detail] = await Promise.race([fn(), sleep(120000).then(() => [false, 'ZAMAN AŞIMI'])]);
+    } catch (error) {
+      detail = String(error.stack || error);
+    }
+    if (frame.contentWindow.XT) frame.contentWindow.XT.job.stop = true;
+    const line = `${ok ? 'GEÇTİ' : 'KALDI'} ${name} (${Math.round((performance.now() - started) / 1000)} sn) — ${detail}`;
+    G.results.push({ ok, line });
+    const row = document.createElement('div');
+    row.textContent = line;
+    if (!ok) row.className = 'kaldi';
+    out.appendChild(row);
+  }
+  G.done = true;
+})();
+</script>
+</body>
+</html>
